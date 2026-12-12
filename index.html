@@ -1,0 +1,492 @@
+
+$html = @'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Own Shape</title>
+<style>
+:root {
+ --bg:#f3f5fb;--card:#fff;--text:#202438;--muted:#85899c;
+ --accent:#7775e8;--accent2:#aaa8ff;--border:#e8eaf2;
+ --input:#f7f8fc;--shadow:0 8px 30px rgba(35,39,75,.06);
+}
+body.dark {
+ --bg:#141522;--card:#202132;--text:#f0f0fa;--muted:#a0a3ba;
+ --accent:#a19fff;--accent2:#7775e8;--border:#34354b;
+ --input:#292a3d;--shadow:0 8px 30px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);padding:30px 16px 50px;transition:.3s}
+.container{max-width:1000px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+h1{font-size:clamp(25px,5vw,36px);font-weight:800;letter-spacing:-1px}
+.subtitle{color:var(--muted);margin-top:7px;font-size:14px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:13px;width:43px;height:43px;cursor:pointer;font-size:19px}
+.music-control{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);padding:10px 13px;border-radius:13px}
+.music-control span{font-size:12px;color:var(--muted)}
+.music-control input{width:85px;accent-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:21px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.date-line{color:var(--muted);font-size:13px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
+.stat{border:1px solid var(--border);padding:19px;border-radius:18px}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:9px}
+.stat-value{font-size:27px;font-weight:800}
+.progress-heading{display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px;font-weight:700}
+.progress-track{height:12px;border-radius:30px;background:var(--input);overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:30px;transition:width .5s}
+.section-title{font-size:19px;font-weight:750;margin-bottom:5px}
+.section-description{color:var(--muted);font-size:13px;margin-bottom:19px}
+.task-list{display:flex;flex-direction:column;gap:10px}
+.task{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--border);background:var(--input);border-radius:15px;transition:.2s}
+.task:hover{transform:translateY(-2px);border-color:var(--accent2)}
+.task.completed{opacity:.72}
+.task.completed .task-name{text-decoration:line-through;color:var(--muted)}
+.task-check{appearance:none;width:23px;height:23px;min-width:23px;border:2px solid #b8bbce;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.task-check:checked{background:var(--accent);border-color:var(--accent);animation:pop .25s}
+.task-check:checked:after{content:"✓";color:white;font-weight:bold}
+@keyframes pop{50%{transform:scale(1.2)}}
+.task-details{flex:1;min-width:0}
+.task-time{font-size:11px;color:var(--accent);font-weight:750;margin-bottom:4px}
+.task-name{font-size:14px;font-weight:600}
+.delete-task{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:5px}
+.add-task{display:flex;gap:9px;margin-top:17px}
+input,textarea{font-family:inherit}
+.add-task input{flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text)}
+.primary-btn{border:0;padding:12px 17px;background:var(--accent);color:white;font-weight:700;border-radius:12px;cursor:pointer}
+.reflection-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.reflection-item label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
+.reflection-item textarea{resize:vertical;width:100%;min-height:105px;padding:13px;border-radius:13px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:13px}
+.quote{text-align:center;padding:28px 20px}
+.quote-text{font-size:17px;line-height:1.6;font-weight:650}
+.quote-sub,.footer{color:var(--muted);font-size:12px}
+.quote-sub{margin-top:9px}
+.footer{text-align:center;padding-top:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:13px;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){
+ body{padding:22px 12px}
+ header{align-items:flex-start}
+ .header-actions{flex-direction:column}
+ .music-control input{width:65px}
+ .stats{gap:8px}
+ .stat{padding:13px}
+ .stat-value{font-size:22px}
+ .card{padding:17px}
+ .reflection-grid{grid-template-columns:1fr}
+ .add-task{flex-wrap:wrap}
+ .add-task input{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div>
+  <h1>Build Your Own Shape</h1>
+  <p class="subtitle">Small steps. Better habits. Your progress, your pace.</p>
+ </div>
+ <div class="header-actions">
+  <div class="music-control">
+   <span>♫ Volume</span>
+   <input id="volumeSlider" type="range" min="0" max="100" value="65">
+  </div>
+  <button class="icon-btn" id="themeButton">☾</button>
+ </div>
+</header>
+
+<div class="card">
+ <div class="date-line" id="dateLine"></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="completedCount">0</div></div>
+  <div class="stat"><div class="stat-label">Remaining</div><div class="stat-value" id="remainingCount">0</div></div>
+  <div class="stat"><div class="stat-label">Daily progress</div><div class="stat-value" id="percentage">0%</div></div>
+ </div>
+ <div class="progress-heading"><span>Your progress today</span><span id="progressLabel">0%</span></div>
+ <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="card">
+ <div class="section-title">Today's Routine</div>
+ <p class="section-description">Take your day one step at a time.</p>
+ <div class="task-list" id="taskList"></div>
+ <div class="add-task">
+  <input id="newTaskInput" maxlength="100" placeholder="Add your own task...">
+  <button class="primary-btn" id="addTaskButton">+ Add task</button>
+ </div>
+</div>
+
+<div class="card">
+ <div class="section-title">Daily Reflection</div>
+ <p class="section-description">A little reflection can help you understand your progress.</p>
+ <div class="reflection-grid">
+  <div class="reflection-item"><label for="reflection1">What did I accomplish today?</label><textarea id="reflection1" placeholder="Write your achievements..."></textarea></div>
+  <div class="reflection-item"><label for="reflection2">What can I improve tomorrow?</label><textarea id="reflection2" placeholder="Something I can work on..."></textarea></div>
+  <div class="reflection-item"><label for="reflection3">What made me happy today?</label><textarea id="reflection3" placeholder="Write something positive..."></textarea></div>
+  <div class="reflection-item"><label for="reflection4">What did I learn today?</label><textarea id="reflection4" placeholder="A new thing I learned..."></textarea></div>
+ </div>
+</div>
+
+<div class="card quote">
+ <div class="quote-text" id="quoteText"></div>
+ <div class="quote-sub">A reminder for your journey</div>
+</div>
+<div class="footer">Your journey. Your pace. Keep showing up.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const defaultTasks=[
+ {time:"9:00 AM",name:"Wake up and make your bed"},
+ {time:"9:15 AM",name:"Morning skincare"},
+ {time:"9:35 AM",name:"Shower, brush teeth and hygiene"},
+ {time:"10:00 AM",name:"Eat a balanced breakfast"},
+ {time:"10:45 AM",name:"Study and learning"},
+ {time:"12:00 PM",name:"Free time and take a break"},
+ {time:"1:30 PM",name:"Eat a balanced lunch"},
+ {time:"2:00 PM",name:"Rest and recharge"},
+ {time:"3:00 PM",name:"Personal development"},
+ {time:"4:30 PM",name:"Healthy snack and hydration"},
+ {time:"5:00 PM",name:"Walking, sports or comfortable activity"},
+ {time:"6:00 PM",name:"Freshen up and haircare"},
+ {time:"7:30 PM",name:"Dinner and family time"},
+ {time:"8:15 PM",name:"Personal and girlfriend time"},
+ {time:"9:15 PM",name:"Revision or light learning"},
+ {time:"9:45 PM",name:"Night skincare"},
+ {time:"10:00 PM",name:"Night hygiene"},
+ {time:"10:30 PM",name:"Relax and wind down"},
+ {time:"11:00 PM",name:"Get ready for sleep"}
+];
+
+const quotes=[
+ "You don't need to be perfect. You just need to keep progressing.",
+ "Small improvements every day create meaningful change.",
+ "Your only competition is who you were yesterday.",
+ "Be patient with yourself. Good habits take time.",
+ "Consistency matters more than perfection.",
+ "Make today a little better than yesterday."
+];
+
+const reflectionIds=["reflection1","reflection2","reflection3","reflection4"];
+let currentDate=dateKey(),tasks=[],toastTimer;
+
+function dateKey(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function storageKey(d){return "build-own-shape-"+d}
+
+function save(){
+ const reflections={};
+ reflectionIds.forEach(id=>reflections[id]=document.getElementById(id).value);
+ localStorage.setItem(storageKey(currentDate),JSON.stringify({tasks,reflections}));
+ updateProgress();
+}
+
+function clearReflections(){
+ reflectionIds.forEach(id=>document.getElementById(id).value="");
+}
+
+function loadDay(date){
+ currentDate=date;
+ const saved=localStorage.getItem(storageKey(date));
+ if(saved){
+  try{
+   const data=JSON.parse(saved);
+   tasks=Array.isArray(data.tasks)?data.tasks:[];
+   tasks=tasks.map((task,i)=>({
+    time:task.time||defaultTasks[i]?.time||"MY TASK",
+    name:task.name||task.text||task.title||defaultTasks[i]?.name||"Custom task",
+    done:!!task.done
+   }));
+   reflectionIds.forEach(id=>document.getElementById(id).value=data.reflections?.[id]||"");
+  }catch{
+   tasks=structuredClone(defaultTasks);
+   clearReflections();
+  }
+ }else{
+  tasks=structuredClone(defaultTasks);
+  clearReflections();
+ }
+ renderTasks();
+ updateDate();
+ save();
+}
+
+function renderTasks(){
+ const list=document.getElementById("taskList");
+ list.innerHTML="";
+ tasks.forEach((task,index)=>{
+  const row=document.createElement("div");
+  row.className="task"+(task.done?" completed":"");
+
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.className="task-check";
+  checkbox.checked=!!task.done;
+  checkbox.addEventListener("change",()=>{
+   tasks[index].done=checkbox.checked;
+   row.classList.toggle("completed",checkbox.checked);
+   save();
+   showToast(checkbox.checked?"Nice work! Task completed.":"Task unchecked.");
+  });
+
+  const details=document.createElement("div");
+  details.className="task-details";
+  const time=document.createElement("div");
+  time.className="task-time";
+  time.textContent=task.time||"MY TASK";
+  const name=document.createElement("div");
+  name.className="task-name";
+  name.textContent=task.name||defaultTasks[index]?.name||"Custom task";
+  details.append(time,name);
+
+  const del=document.createElement("button");
+  del.className="delete-task";
+  del.textContent="×";
+  del.title="Delete task";
+  del.addEventListener("click",()=>{
+   tasks.splice(index,1);
+   renderTasks();
+   save();
+   showToast("Task removed.");
+  });
+
+  row.append(checkbox,details,del);
+  list.appendChild(row);
+ });
+ updateProgress();
+}
+
+function updateProgress(){
+ const total=tasks.length;
+ const completed=tasks.filter(t=>t.done).length;
+ const percent=total?Math.round(completed/total*100):0;
+ document.getElementById("completedCount").textContent=completed;
+ document.getElementById("remainingCount").textContent=total-completed;
+ document.getElementById("percentage").textContent=percent+"%";
+ document.getElementById("progressLabel").textContent=percent+"%";
+ document.getElementById("progressFill").style.width=percent+"%";
+}
+
+function addTask(){
+ const input=document.getElementById("newTaskInput");
+ const value=input.value.trim();
+ if(!value){showToast("Write a task first.");return}
+ tasks.push({time:"MY TASK",name:value,done:false});
+ input.value="";
+ renderTasks();
+ save();
+ showToast("Your task was added.");
+}
+document.getElementById("addTaskButton").addEventListener("click",addTask);
+document.getElementById("newTaskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask()});
+reflectionIds.forEach(id=>document.getElementById(id).addEventListener("input",save));
+
+function updateDate(){
+ document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{
+  weekday:"long",year:"numeric",month:"long",day:"numeric"
+ });
+}
+function showToast(message){
+ const toast=document.getElementById("toast");
+ toast.textContent=message;
+ toast.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove("show"),1900);
+}
+document.getElementById("quoteText").textContent="“"+quotes[new Date().getDate()%quotes.length]+"”";
+
+const themeButton=document.getElementById("themeButton");
+function applyTheme(dark){
+ document.body.classList.toggle("dark",dark);
+ themeButton.textContent=dark?"☀":"☾";
+ localStorage.setItem("build-own-shape-theme",dark?"dark":"light");
+}
+applyTheme(localStorage.getItem("build-own-shape-theme")==="dark");
+themeButton.addEventListener("click",()=>applyTheme(!document.body.classList.contains("dark")));
+
+setInterval(()=>{
+ const today=dateKey();
+ if(today!==currentDate){
+  loadDay(today);
+  showToast("A new day, a fresh start!");
+ }
+},15000);
+
+// ORIGINAL CINEMATIC PIRATE-ADVENTURE SOUNDTRACK
+// Synthesized piano, string-like tones and percussion.
+
+let audioContext=null,masterGain=null,musicStarted=false,nextNoteTime=0,step=0,sectionIndex=0;
+const volumeSlider=document.getElementById("volumeSlider");
+
+const notes={
+ C2:65.41,D2:73.42,E2:82.41,F2:87.31,G2:98,A2:110,
+ C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,
+ B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,
+ G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,
+ E5:659.25,F5:698.46,G5:783.99,A5:880,B5:987.77,
+ C6:1046.50,D6:1174.66,E6:1318.51,G6:1567.98,A6:1760
+};
+const hz=n=>notes[n]||440;
+
+const sections=[
+ {tempo:.31,melody:["E5","A5","C6","B5","A5","G5","E5","D5","E5","G5","A5","C6","D6","C6","A5","G5"],
+ chords:[["A2","E3","A3","C4"],["G2","D3","G3","B3"],["F2","C3","F3","A3"],["E2","B3","E4","G4"]]},
+ {tempo:.26,melody:["A5","C6","E6","D6","C6","A5","G5","A5","C6","D6","E6","G6","E6","D6","C6","A5"],
+ chords:[["A2","E3","A3","C4"],["F2","C3","F3","A3"],["G2","D3","G3","B3"],["A2","E3","A3","C4"]]},
+ {tempo:.29,melody:["C6","E6","G6","E6","D6","C6","A5","G5","A5","C6","E6","G6","A6","G6","E6","C6"],
+ chords:[["F2","C3","F3","A3"],["G2","D3","G3","B3"],["A2","E3","A3","C4"],["E2","B3","E4","G4"]]}
+];
+
+function setupAudio(){
+ if(audioContext)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audioContext=new AC();
+ masterGain=audioContext.createGain();
+ masterGain.gain.value=Number(volumeSlider.value)/100*.45;
+ const comp=audioContext.createDynamicsCompressor();
+ comp.threshold.value=-20;
+ comp.ratio.value=4;
+ const filter=audioContext.createBiquadFilter();
+ filter.type="lowpass";
+ filter.frequency.value=6500;
+ masterGain.connect(filter);
+ filter.connect(comp);
+ comp.connect(audioContext.destination);
+}
+
+function piano(freq,start,duration,volume){
+ const out=audioContext.createGain();
+ [[1,1],[2,.28],[3,.1],[4,.035]].forEach(([ratio,level])=>{
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type="triangle";
+  osc.frequency.value=freq*ratio;
+  gain.gain.value=level;
+  osc.connect(gain);
+  gain.connect(out);
+  osc.start(start);
+  osc.stop(start+duration+.05);
+ });
+ out.connect(masterGain);
+ out.gain.setValueAtTime(.0001,start);
+ out.gain.exponentialRampToValueAtTime(volume,start+.008);
+ out.gain.exponentialRampToValueAtTime(volume*.3,start+.2);
+ out.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ setTimeout(()=>{try{out.disconnect()}catch{}},(duration+.3)*1000);
+}
+
+function strings(freq,start,duration,volume){
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+ const filter=audioContext.createBiquadFilter();
+ osc.type="sawtooth";
+ osc.frequency.value=freq;
+ filter.type="lowpass";
+ filter.frequency.value=1800;
+ osc.connect(filter);
+ filter.connect(gain);
+ gain.connect(masterGain);
+ gain.gain.setValueAtTime(.0001,start);
+ gain.gain.linearRampToValueAtTime(volume,start+.12);
+ gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.start(start);
+ osc.stop(start+duration+.1);
+ setTimeout(()=>{try{gain.disconnect()}catch{}},(duration+.3)*1000);
+}
+
+function drum(start,volume){
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+ osc.type="sine";
+ osc.frequency.setValueAtTime(100,start);
+ osc.frequency.exponentialRampToValueAtTime(35,start+.22);
+ gain.gain.setValueAtTime(volume,start);
+ gain.gain.exponentialRampToValueAtTime(.0001,start+.32);
+ osc.connect(gain);
+ gain.connect(masterGain);
+ osc.start(start);
+ osc.stop(start+.35);
+}
+
+function scheduleMusic(){
+ if(!audioContext||!musicStarted)return;
+ const now=audioContext.currentTime;
+ while(nextNoteTime<now+.2){
+  const section=sections[sectionIndex];
+  const note=section.melody[step%section.melody.length];
+  const strong=step%4===0;
+
+  piano(hz(note),nextNoteTime,strong?1.3:.9,strong?.30:.22);
+
+  if(step%4===2)piano(hz(note)*2,nextNoteTime,.55,.065);
+
+  if(strong){
+   const chord=section.chords[Math.floor(step/4)%section.chords.length];
+   chord.forEach((n,i)=>strings(hz(n),nextNoteTime+i*.025,1.15,.045));
+   piano(hz(chord[0]),nextNoteTime,1.5,.19);
+   drum(nextNoteTime,.14);
+  }
+  if(step%4===2)drum(nextNoteTime,.075);
+  if(step%8===7)drum(nextNoteTime,.035);
+
+  step++;
+  if(step%32===0)sectionIndex=(sectionIndex+1)%sections.length;
+  nextNoteTime+=section.tempo;
+ }
+}
+
+async function startMusic(){
+ try{
+  setupAudio();
+  if(!audioContext)return;
+  if(audioContext.state==="suspended")await audioContext.resume();
+  if(musicStarted)return;
+  musicStarted=true;
+  nextNoteTime=audioContext.currentTime+.1;
+  scheduleMusic();
+  setInterval(scheduleMusic,60);
+ }catch{}
+}
+
+function updateVolume(){
+ if(!masterGain||!audioContext)return;
+ masterGain.gain.setTargetAtTime(Number(volumeSlider.value)/100*.45,audioContext.currentTime,.06);
+}
+volumeSlider.addEventListener("input",updateVolume);
+
+window.addEventListener("load",startMusic);
+let interacted=false;
+async function firstInteraction(){
+ if(interacted)return;
+ interacted=true;
+ await startMusic();
+}
+document.addEventListener("pointerdown",firstInteraction,{once:true});
+document.addEventListener("keydown",firstInteraction,{once:true});
+document.addEventListener("touchstart",firstInteraction,{once:true});
+
+loadDay(currentDate);
+</script>
+</body>
+</html>
+'@
+
+$desktop = [Environment]::GetFolderPath("Desktop")
+$filePath = Join-Path $desktop "build-your-own-shape.html"
+
+Set-Content -Path $filePath -Value $html -Encoding UTF8
+
+Write-Host ""
+Write-Host "========================================" -ForegroundColor Magenta
+Write-Host " BUILD YOUR OWN SHAPE CREATED!" -ForegroundColor Green
+Write-Host "========================================" -ForegroundColor Magenta
+Write-Host "Saved to: $filePath" -ForegroundColor Cyan
+Write-Host "Opening dashboard..." -ForegroundColor Green
+
+Start-Process $filePath
