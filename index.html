@@ -1,491 +1,912 @@
 
+# ==========================================
+# DAILY GLOW-UP TRACKER
+# Expandable checklist edition
+# ==========================================
+
+$ErrorActionPreference = "Stop"
+
+$folder = $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($folder)) {
+    $folder = [Environment]::GetFolderPath("Desktop")
+}
+
+$htmlPath = Join-Path $folder "glowup.html"
+
+$html = @'
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build Your Own Shape</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Glow-Up Tracker</title>
+
 <style>
 :root {
- --bg:#f3f5fb;--card:#fff;--text:#202438;--muted:#85899c;
- --accent:#7775e8;--accent2:#aaa8ff;--border:#e8eaf2;
- --input:#f7f8fc;--shadow:0 8px 30px rgba(35,39,75,.06);
+    --bg: #090909;
+    --panel: #141414;
+    --panel2: #1c1c1c;
+    --gold: #d8b56d;
+    --gold2: #f2d99d;
+    --text: #f5f1e8;
+    --muted: #99958c;
+    --green: #7ed6a1;
+    --border: rgba(216,181,109,.18);
 }
-body.dark {
- --bg:#141522;--card:#202132;--text:#f0f0fa;--muted:#a0a3ba;
- --accent:#a19fff;--accent2:#7775e8;--border:#34354b;
- --input:#292a3d;--shadow:0 8px 30px rgba(0,0,0,.18);
+
+* {
+    box-sizing: border-box;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text);padding:30px 16px 50px;transition:.3s}
-.container{max-width:1000px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
-h1{font-size:clamp(25px,5vw,36px);font-weight:800;letter-spacing:-1px}
-.subtitle{color:var(--muted);margin-top:7px;font-size:14px}
-.header-actions{display:flex;align-items:center;gap:10px}
-.icon-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:13px;width:43px;height:43px;cursor:pointer;font-size:19px}
-.music-control{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);padding:10px 13px;border-radius:13px}
-.music-control span{font-size:12px;color:var(--muted)}
-.music-control input{width:85px;accent-color:var(--accent)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:21px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
-.date-line{color:var(--muted);font-size:13px;margin-bottom:18px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:18px}
-.stat{border:1px solid var(--border);padding:19px;border-radius:18px}
-.stat-label{font-size:12px;color:var(--muted);margin-bottom:9px}
-.stat-value{font-size:27px;font-weight:800}
-.progress-heading{display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px;font-weight:700}
-.progress-track{height:12px;border-radius:30px;background:var(--input);overflow:hidden}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:30px;transition:width .5s}
-.section-title{font-size:19px;font-weight:750;margin-bottom:5px}
-.section-description{color:var(--muted);font-size:13px;margin-bottom:19px}
-.task-list{display:flex;flex-direction:column;gap:10px}
-.task{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid var(--border);background:var(--input);border-radius:15px;transition:.2s}
-.task:hover{transform:translateY(-2px);border-color:var(--accent2)}
-.task.completed{opacity:.72}
-.task.completed .task-name{text-decoration:line-through;color:var(--muted)}
-.task-check{appearance:none;width:23px;height:23px;min-width:23px;border:2px solid #b8bbce;border-radius:8px;cursor:pointer;display:grid;place-items:center}
-.task-check:checked{background:var(--accent);border-color:var(--accent);animation:pop .25s}
-.task-check:checked:after{content:"✓";color:white;font-weight:bold}
-@keyframes pop{50%{transform:scale(1.2)}}
-.task-details{flex:1;min-width:0}
-.task-time{font-size:11px;color:var(--accent);font-weight:750;margin-bottom:4px}
-.task-name{font-size:14px;font-weight:600}
-.delete-task{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:5px}
-.add-task{display:flex;gap:9px;margin-top:17px}
-input,textarea{font-family:inherit}
-.add-task input{flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text)}
-.primary-btn{border:0;padding:12px 17px;background:var(--accent);color:white;font-weight:700;border-radius:12px;cursor:pointer}
-.reflection-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
-.reflection-item label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
-.reflection-item textarea{resize:vertical;width:100%;min-height:105px;padding:13px;border-radius:13px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:13px}
-.quote{text-align:center;padding:28px 20px}
-.quote-text{font-size:17px;line-height:1.6;font-weight:650}
-.quote-sub,.footer{color:var(--muted);font-size:12px}
-.quote-sub{margin-top:9px}
-.footer{text-align:center;padding-top:8px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:13px;transition:.3s;pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:650px){
- body{padding:22px 12px}
- header{align-items:flex-start}
- .header-actions{flex-direction:column}
- .music-control input{width:65px}
- .stats{gap:8px}
- .stat{padding:13px}
- .stat-value{font-size:22px}
- .card{padding:17px}
- .reflection-grid{grid-template-columns:1fr}
- .add-task{flex-wrap:wrap}
- .add-task input{flex-basis:100%}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background:
+      radial-gradient(ellipse at top, #292319 0%, #090909 48%);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 35px 10px;
+}
+
+.logo {
+    color: var(--gold);
+    letter-spacing: 7px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+h1 {
+    font-size: clamp(30px, 6vw, 53px);
+    margin: 15px 0 8px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+.clock {
+    color: var(--gold2);
+    font-size: 29px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.date {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.card {
+    background: linear-gradient(145deg, #191919, #101010);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.22);
+}
+
+.section-heading {
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 17px;
+    font-weight: bold;
+}
+
+.progress-number {
+    font-size: 37px;
+    font-weight: bold;
+    color: var(--gold2);
+}
+
+.progress-track {
+    height: 9px;
+    background: #303030;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,#a78037,#f2d99d);
+    border-radius: 20px;
+    transition: width .4s ease;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.stat {
+    background: #202020;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 23px;
+    color: var(--gold2);
+}
+
+.stat span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+details.topic {
+    background: linear-gradient(145deg,#1a1a1a,#111);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    overflow: hidden;
+    transition: border .25s, transform .25s;
+}
+
+details.topic:hover {
+    border-color: rgba(216,181,109,.55);
+    transform: translateY(-2px);
+}
+
+summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    user-select: none;
+}
+
+summary::-webkit-details-marker {
+    display: none;
+}
+
+.topic-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #30291e;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.topic-info {
+    flex: 1;
+}
+
+.topic-title {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.topic-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.topic-count {
+    color: var(--gold);
+    font-size: 12px;
+}
+
+.arrow {
+    color: var(--gold);
+    transition: transform .25s;
+}
+
+details[open] .arrow {
+    transform: rotate(180deg);
+}
+
+.topic-content {
+    padding: 0 17px 18px;
+    animation: reveal .25s ease;
+}
+
+@keyframes reveal {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin: 7px 0;
+    background: #222;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.task:hover {
+    border-color: var(--border);
+    background: #29251f;
+}
+
+.task input {
+    appearance: none;
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    border: 1.5px solid #777;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: .2s;
+}
+
+.task input:checked {
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+.task input:checked::after {
+    content: "✓";
+    position: absolute;
+    color: #17130b;
+    font-size: 14px;
+    font-weight: bold;
+    left: 3px;
+    top: 0;
+}
+
+.task:has(input:checked) span {
+    color: #8fbd9e;
+    text-decoration: line-through;
+    opacity: .7;
+}
+
+.topic-progress {
+    height: 4px;
+    background: #343434;
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.topic-progress div {
+    height: 100%;
+    width: 0;
+    background: var(--green);
+    transition: width .3s;
+}
+
+.water-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 12px;
+}
+
+.water-controls button,
+.action-btn {
+    border: 1px solid var(--border);
+    background: #27231c;
+    color: var(--gold2);
+    padding: 11px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.water-controls button:hover,
+.action-btn:hover {
+    background: #42351f;
+}
+
+.water-number {
+    font-size: 27px;
+    color: var(--gold2);
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.quote {
+    text-align: center;
+    color: var(--gold2);
+    font-size: 15px;
+    padding: 25px 10px;
+    font-style: italic;
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    font-size: 11px;
+    padding: 20px;
+}
+
+@media(max-width:650px) {
+    body { padding: 13px; }
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3,1fr); }
+    .card { padding: 17px; }
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <header>
- <div>
-  <h1>Build Your Own Shape</h1>
-  <p class="subtitle">Small steps. Better habits. Your progress, your pace.</p>
- </div>
- <div class="header-actions">
-  <div class="music-control">
-   <span>♫ Volume</span>
-   <input id="volumeSlider" type="range" min="0" max="100" value="65">
-  </div>
-  <button class="icon-btn" id="themeButton">☾</button>
- </div>
+    <div class="logo">YOUR PERSONAL DEVELOPMENT SYSTEM</div>
+    <h1>DAILY GLOW-UP</h1>
+    <div class="subtitle">BUILD YOUR OWN ROUTINE. BUILD YOUR OWN PROGRESS.</div>
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="date" id="date"></div>
 </header>
 
 <div class="card">
- <div class="date-line" id="dateLine"></div>
- <div class="stats">
-  <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="completedCount">0</div></div>
-  <div class="stat"><div class="stat-label">Remaining</div><div class="stat-value" id="remainingCount">0</div></div>
-  <div class="stat"><div class="stat-label">Daily progress</div><div class="stat-value" id="percentage">0%</div></div>
- </div>
- <div class="progress-heading"><span>Your progress today</span><span id="progressLabel">0%</span></div>
- <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="section-heading">YOUR DAILY PROGRESS</div>
+
+    <div class="progress-number" id="percentage">0%</div>
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div id="progressMessage" class="subtitle">
+        Every small step counts.
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="completed">0</strong>
+            <span>COMPLETED</span>
+        </div>
+        <div class="stat">
+            <strong id="remaining">0</strong>
+            <span>REMAINING</span>
+        </div>
+        <div class="stat">
+            <strong id="total">0</strong>
+            <span>TOTAL TASKS</span>
+        </div>
+    </div>
+</div>
+
+<div class="section-heading">DAILY ROUTINES — TAP TO EXPAND</div>
+
+<div class="grid" id="routineGrid"></div>
+
+<div class="card">
+    <div class="section-heading">HYDRATION TRACKER</div>
+    <div style="text-align:center;color:var(--muted);font-size:12px">
+        Track your glasses of water throughout the day.
+    </div>
+
+    <div class="water-controls">
+        <button onclick="changeWater(-1)">−</button>
+        <div class="water-number">
+            <span id="waterCount">0</span>
+            <small style="font-size:12px"> / 8</small>
+        </div>
+        <button onclick="changeWater(1)">+</button>
+    </div>
 </div>
 
 <div class="card">
- <div class="section-title">Today's Routine</div>
- <p class="section-description">Take your day one step at a time.</p>
- <div class="task-list" id="taskList"></div>
- <div class="add-task">
-  <input id="newTaskInput" maxlength="100" placeholder="Add your own task...">
-  <button class="primary-btn" id="addTaskButton">+ Add task</button>
- </div>
+    <div class="section-heading">DAILY CONTROLS</div>
+    <div class="actions">
+        <button class="action-btn" onclick="resetToday()">Reset Today's Progress</button>
+        <button class="action-btn" onclick="exportData()">Export Progress</button>
+        <button class="action-btn" onclick="toggleMusic()" id="musicButton">♫ Play Ambient Music</button>
+    </div>
 </div>
 
-<div class="card">
- <div class="section-title">Daily Reflection</div>
- <p class="section-description">A little reflection can help you understand your progress.</p>
- <div class="reflection-grid">
-  <div class="reflection-item"><label for="reflection1">What did I accomplish today?</label><textarea id="reflection1" placeholder="Write your achievements..."></textarea></div>
-  <div class="reflection-item"><label for="reflection2">What can I improve tomorrow?</label><textarea id="reflection2" placeholder="Something I can work on..."></textarea></div>
-  <div class="reflection-item"><label for="reflection3">What made me happy today?</label><textarea id="reflection3" placeholder="Write something positive..."></textarea></div>
-  <div class="reflection-item"><label for="reflection4">What did I learn today?</label><textarea id="reflection4" placeholder="A new thing I learned..."></textarea></div>
- </div>
+<div class="quote">
+    "Discipline creates the progress that motivation starts."
 </div>
 
-<div class="card quote">
- <div class="quote-text" id="quoteText"></div>
- <div class="quote-sub">A reminder for your journey</div>
+<footer>
+    DAILY GLOW-UP TRACKER · YOUR PROGRESS, YOUR JOURNEY
+</footer>
+
 </div>
-<div class="footer">Your journey. Your pace. Keep showing up.</div>
-</div>
-<div class="toast" id="toast"></div>
 
 <script>
-const defaultTasks=[
- {time:"9:00 AM",name:"Wake up and make your bed"},
- {time:"9:15 AM",name:"Morning skincare"},
- {time:"9:35 AM",name:"Shower, brush teeth and hygiene"},
- {time:"10:00 AM",name:"Eat a balanced breakfast"},
- {time:"10:45 AM",name:"Study and learning"},
- {time:"12:00 PM",name:"Free time and take a break"},
- {time:"1:30 PM",name:"Eat a balanced lunch"},
- {time:"2:00 PM",name:"Rest and recharge"},
- {time:"3:00 PM",name:"Personal development"},
- {time:"4:30 PM",name:"Healthy snack and hydration"},
- {time:"5:00 PM",name:"Walking, sports or comfortable activity"},
- {time:"6:00 PM",name:"Freshen up and haircare"},
- {time:"7:30 PM",name:"Dinner and family time"},
- {time:"8:15 PM",name:"Personal and girlfriend time"},
- {time:"9:15 PM",name:"Revision or light learning"},
- {time:"9:45 PM",name:"Night skincare"},
- {time:"10:00 PM",name:"Night hygiene"},
- {time:"10:30 PM",name:"Relax and wind down"},
- {time:"11:00 PM",name:"Get ready for sleep"}
+const routines = [
+{
+ title:"MORNING ROUTINE",
+ icon:"☀️",
+ subtitle:"Start your day properly",
+ tasks:[
+  "Wake up at 9:00 AM",
+  "Make your bed",
+  "Drink a glass of water",
+  "Open curtains and get daylight",
+  "Organize your room",
+  "Plan today's priorities"
+ ]
+},
+{
+ title:"MORNING SHOWER",
+ icon:"🚿",
+ subtitle:"Freshness and hygiene",
+ tasks:[
+  "Prepare clean clothes and towel",
+  "Take a comfortable shower",
+  "Wash face with Mustafe Face Wash",
+  "Gently clean your body with available soap",
+  "Rinse properly",
+  "Pat skin gently with a clean towel"
+ ]
+},
+{
+ title:"FACIAL GLOW-UP",
+ icon:"✨",
+ subtitle:"Individual skincare products",
+ tasks:[
+  "Apply rose water (optional)",
+  "Apply Vitamin C serum — 2 to 3 drops",
+  "Apply Pond's Hydra Miracle moisturizer",
+  "Apply sunscreen to face",
+  "Apply sunscreen to ears and neck",
+  "Reapply sunscreen when needed outdoors"
+ ]
+},
+{
+ title:"LIP CARE",
+ icon:"💋",
+ subtitle:"Daily lip-care routine",
+ tasks:[
+  "Apply lip oil",
+  "Apply a thin layer of Vaseline if needed",
+  "Use SPF lip balm outdoors if available"
+ ]
+},
+{
+ title:"BODY GLOW-UP",
+ icon:"🧴",
+ subtitle:"Body care using products you own",
+ tasks:[
+  "Pat body dry after shower",
+  "Apply Vaseline to dry elbows",
+  "Apply Vaseline to dry knees",
+  "Apply Vaseline to dry hands and feet",
+  "Apply sunscreen to exposed arms",
+  "Apply sunscreen to other exposed body areas"
+ ]
+},
+{
+ title:"HAIR & SCALP CARE",
+ icon:"💇",
+ subtitle:"Keep your hair and scalp comfortable",
+ tasks:[
+  "Check scalp condition",
+  "Keep hair clean",
+  "Use shampoo when needed",
+  "Condition hair lengths when needed",
+  "Avoid scratching the scalp",
+  "Comb gently",
+  "Keep hair tools clean"
+ ]
+},
+{
+ title:"BREAKFAST & NUTRITION",
+ icon:"🥗",
+ subtitle:"Balanced everyday nutrition",
+ tasks:[
+  "Eat a balanced breakfast",
+  "Include a protein source",
+  "Include fruit when available",
+  "Eat a balanced lunch",
+  "Have a nutritious evening snack",
+  "Eat a balanced dinner",
+  "Avoid skipping meals"
+ ]
+},
+{
+ title:"STUDY ROUTINE",
+ icon:"📚",
+ subtitle:"Focus on learning and consistency",
+ tasks:[
+  "Organize study desk",
+  "Prepare books and notebooks",
+  "Review previous lessons",
+  "Complete today's study targets",
+  "Practice mathematics",
+  "Practice English",
+  "Revise science",
+  "Complete homework",
+  "Take short breaks",
+  "Review what I learned",
+  "Prepare tomorrow's study materials"
+ ]
+},
+{
+ title:"FITNESS & MOVEMENT",
+ icon:"🏃",
+ subtitle:"Healthy movement and mobility",
+ tasks:[
+  "Do gentle morning stretching",
+  "Take a comfortable walk",
+  "Move around between study sessions",
+  "Practice comfortable posture",
+  "Take breaks from sitting",
+  "Do relaxing evening stretches"
+ ]
+},
+{
+ title:"PERSONAL GROOMING",
+ icon:"🪞",
+ subtitle:"Cleanliness and self-care",
+ tasks:[
+  "Brush teeth in the morning",
+  "Brush teeth before sleeping",
+  "Keep nails clean",
+  "Wear clean clothes",
+  "Maintain personal hygiene",
+  "Keep room and surroundings clean"
+ ]
+},
+{
+ title:"EVENING ROUTINE",
+ icon:"🌆",
+ subtitle:"Slow down and reset",
+ tasks:[
+  "Take a break from screens",
+  "Organize study materials",
+  "Finish remaining study tasks",
+  "Spend time on a hobby",
+  "Prepare clothes for tomorrow",
+  "Tidy up the room"
+ ]
+},
+{
+ title:"NIGHT SKINCARE",
+ icon:"🌙",
+ subtitle:"Evening facial skincare",
+ tasks:[
+  "Wash face with gentle cleanser",
+  "Apply rose water if desired",
+  "Apply moisturizer",
+  "Apply Vaseline to dry lip areas",
+  "Avoid sleeping with sunscreen or dirt on face"
+ ]
+},
+{
+ title:"SLEEP ROUTINE",
+ icon:"😴",
+ subtitle:"Prepare for restful sleep",
+ tasks:[
+  "Put away unnecessary screens",
+  "Prepare tomorrow's priorities",
+  "Keep bedroom comfortable",
+  "Relax before sleeping",
+  "Aim for 8 to 10 hours of sleep"
+ ]
+}
 ];
 
-const quotes=[
- "You don't need to be perfect. You just need to keep progressing.",
- "Small improvements every day create meaningful change.",
- "Your only competition is who you were yesterday.",
- "Be patient with yourself. Good habits take time.",
- "Consistency matters more than perfection.",
- "Make today a little better than yesterday."
-];
+const grid = document.getElementById("routineGrid");
 
-const reflectionIds=["reflection1","reflection2","reflection3","reflection4"];
-let currentDate=dateKey(),tasks=[],toastTimer;
-
-function dateKey(){
- const d=new Date();
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-function storageKey(d){return "build-own-shape-"+d}
-
-function save(){
- const reflections={};
- reflectionIds.forEach(id=>reflections[id]=document.getElementById(id).value);
- localStorage.setItem(storageKey(currentDate),JSON.stringify({tasks,reflections}));
- updateProgress();
-}
-
-function clearReflections(){
- reflectionIds.forEach(id=>document.getElementById(id).value="");
-}
-
-function loadDay(date){
- currentDate=date;
- const saved=localStorage.getItem(storageKey(date));
- if(saved){
-  try{
-   const data=JSON.parse(saved);
-   tasks=Array.isArray(data.tasks)?data.tasks:[];
-   tasks=tasks.map((task,i)=>({
-    time:task.time||defaultTasks[i]?.time||"MY TASK",
-    name:task.name||task.text||task.title||defaultTasks[i]?.name||"Custom task",
-    done:!!task.done
-   }));
-   reflectionIds.forEach(id=>document.getElementById(id).value=data.reflections?.[id]||"");
-  }catch{
-   tasks=structuredClone(defaultTasks);
-   clearReflections();
-  }
- }else{
-  tasks=structuredClone(defaultTasks);
-  clearReflections();
- }
- renderTasks();
- updateDate();
- save();
-}
-
-function renderTasks(){
- const list=document.getElementById("taskList");
- list.innerHTML="";
- tasks.forEach((task,index)=>{
-  const row=document.createElement("div");
-  row.className="task"+(task.done?" completed":"");
-
-  const checkbox=document.createElement("input");
-  checkbox.type="checkbox";
-  checkbox.className="task-check";
-  checkbox.checked=!!task.done;
-  checkbox.addEventListener("change",()=>{
-   tasks[index].done=checkbox.checked;
-   row.classList.toggle("completed",checkbox.checked);
-   save();
-   showToast(checkbox.checked?"Nice work! Task completed.":"Task unchecked.");
-  });
-
-  const details=document.createElement("div");
-  details.className="task-details";
-  const time=document.createElement("div");
-  time.className="task-time";
-  time.textContent=task.time||"MY TASK";
-  const name=document.createElement("div");
-  name.className="task-name";
-  name.textContent=task.name||defaultTasks[index]?.name||"Custom task";
-  details.append(time,name);
-
-  const del=document.createElement("button");
-  del.className="delete-task";
-  del.textContent="×";
-  del.title="Delete task";
-  del.addEventListener("click",()=>{
-   tasks.splice(index,1);
-   renderTasks();
-   save();
-   showToast("Task removed.");
-  });
-
-  row.append(checkbox,details,del);
-  list.appendChild(row);
- });
- updateProgress();
-}
-
-function updateProgress(){
- const total=tasks.length;
- const completed=tasks.filter(t=>t.done).length;
- const percent=total?Math.round(completed/total*100):0;
- document.getElementById("completedCount").textContent=completed;
- document.getElementById("remainingCount").textContent=total-completed;
- document.getElementById("percentage").textContent=percent+"%";
- document.getElementById("progressLabel").textContent=percent+"%";
- document.getElementById("progressFill").style.width=percent+"%";
-}
-
-function addTask(){
- const input=document.getElementById("newTaskInput");
- const value=input.value.trim();
- if(!value){showToast("Write a task first.");return}
- tasks.push({time:"MY TASK",name:value,done:false});
- input.value="";
- renderTasks();
- save();
- showToast("Your task was added.");
-}
-document.getElementById("addTaskButton").addEventListener("click",addTask);
-document.getElementById("newTaskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask()});
-reflectionIds.forEach(id=>document.getElementById(id).addEventListener("input",save));
-
-function updateDate(){
- document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{
-  weekday:"long",year:"numeric",month:"long",day:"numeric"
- });
-}
-function showToast(message){
- const toast=document.getElementById("toast");
- toast.textContent=message;
- toast.classList.add("show");
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>toast.classList.remove("show"),1900);
-}
-document.getElementById("quoteText").textContent="“"+quotes[new Date().getDate()%quotes.length]+"”";
-
-const themeButton=document.getElementById("themeButton");
-function applyTheme(dark){
- document.body.classList.toggle("dark",dark);
- themeButton.textContent=dark?"☀":"☾";
- localStorage.setItem("build-own-shape-theme",dark?"dark":"light");
-}
-applyTheme(localStorage.getItem("build-own-shape-theme")==="dark");
-themeButton.addEventListener("click",()=>applyTheme(!document.body.classList.contains("dark")));
-
-setInterval(()=>{
- const today=dateKey();
- if(today!==currentDate){
-  loadDay(today);
-  showToast("A new day, a fresh start!");
- }
-},15000);
-
-// ORIGINAL CINEMATIC PIRATE-ADVENTURE SOUNDTRACK
-// Synthesized piano, string-like tones and percussion.
-
-let audioContext=null,masterGain=null,musicStarted=false,nextNoteTime=0,step=0,sectionIndex=0;
-const volumeSlider=document.getElementById("volumeSlider");
-
-const notes={
- C2:65.41,D2:73.42,E2:82.41,F2:87.31,G2:98,A2:110,
- C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,
- B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,
- G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,
- E5:659.25,F5:698.46,G5:783.99,A5:880,B5:987.77,
- C6:1046.50,D6:1174.66,E6:1318.51,G6:1567.98,A6:1760
+const todayKey = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return "glowup-" + y + "-" + m + "-" + day;
 };
-const hz=n=>notes[n]||440;
 
-const sections=[
- {tempo:.31,melody:["E5","A5","C6","B5","A5","G5","E5","D5","E5","G5","A5","C6","D6","C6","A5","G5"],
- chords:[["A2","E3","A3","C4"],["G2","D3","G3","B3"],["F2","C3","F3","A3"],["E2","B3","E4","G4"]]},
- {tempo:.26,melody:["A5","C6","E6","D6","C6","A5","G5","A5","C6","D6","E6","G6","E6","D6","C6","A5"],
- chords:[["A2","E3","A3","C4"],["F2","C3","F3","A3"],["G2","D3","G3","B3"],["A2","E3","A3","C4"]]},
- {tempo:.29,melody:["C6","E6","G6","E6","D6","C6","A5","G5","A5","C6","E6","G6","A6","G6","E6","C6"],
- chords:[["F2","C3","F3","A3"],["G2","D3","G3","B3"],["A2","E3","A3","C4"],["E2","B3","E4","G4"]]}
-];
+let storageKey = todayKey();
+let saved = loadData();
 
-function setupAudio(){
- if(audioContext)return;
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)return;
- audioContext=new AC();
- masterGain=audioContext.createGain();
- masterGain.gain.value=Number(volumeSlider.value)/100*.45;
- const comp=audioContext.createDynamicsCompressor();
- comp.threshold.value=-20;
- comp.ratio.value=4;
- const filter=audioContext.createBiquadFilter();
- filter.type="lowpass";
- filter.frequency.value=6500;
- masterGain.connect(filter);
- filter.connect(comp);
- comp.connect(audioContext.destination);
+function loadData() {
+    try {
+        return JSON.parse(localStorage.getItem(storageKey)) || {
+            checks:{},
+            water:0
+        };
+    } catch(e) {
+        return {checks:{},water:0};
+    }
 }
 
-function piano(freq,start,duration,volume){
- const out=audioContext.createGain();
- [[1,1],[2,.28],[3,.1],[4,.035]].forEach(([ratio,level])=>{
-  const osc=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-  osc.type="triangle";
-  osc.frequency.value=freq*ratio;
-  gain.gain.value=level;
-  osc.connect(gain);
-  gain.connect(out);
-  osc.start(start);
-  osc.stop(start+duration+.05);
- });
- out.connect(masterGain);
- out.gain.setValueAtTime(.0001,start);
- out.gain.exponentialRampToValueAtTime(volume,start+.008);
- out.gain.exponentialRampToValueAtTime(volume*.3,start+.2);
- out.gain.exponentialRampToValueAtTime(.0001,start+duration);
- setTimeout(()=>{try{out.disconnect()}catch{}},(duration+.3)*1000);
+function saveData() {
+    localStorage.setItem(storageKey,JSON.stringify(saved));
 }
 
-function strings(freq,start,duration,volume){
- const osc=audioContext.createOscillator();
- const gain=audioContext.createGain();
- const filter=audioContext.createBiquadFilter();
- osc.type="sawtooth";
- osc.frequency.value=freq;
- filter.type="lowpass";
- filter.frequency.value=1800;
- osc.connect(filter);
- filter.connect(gain);
- gain.connect(masterGain);
- gain.gain.setValueAtTime(.0001,start);
- gain.gain.linearRampToValueAtTime(volume,start+.12);
- gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
- osc.start(start);
- osc.stop(start+duration+.1);
- setTimeout(()=>{try{gain.disconnect()}catch{}},(duration+.3)*1000);
+function renderRoutines() {
+    grid.innerHTML = "";
+
+    routines.forEach((routine,index) => {
+        const details = document.createElement("details");
+        details.className = "topic";
+
+        const summary = document.createElement("summary");
+
+        summary.innerHTML = `
+          <div class="topic-icon">${routine.icon}</div>
+          <div class="topic-info">
+            <div class="topic-title">${routine.title}</div>
+            <div class="topic-subtitle">${routine.subtitle}</div>
+            <div class="topic-progress">
+              <div id="bar-${index}"></div>
+            </div>
+          </div>
+          <div class="topic-count" id="count-${index}">0/${routine.tasks.length}</div>
+          <div class="arrow">⌄</div>
+        `;
+
+        details.appendChild(summary);
+
+        const content = document.createElement("div");
+        content.className = "topic-content";
+
+        routine.tasks.forEach((task,taskIndex) => {
+            const id = index + "-" + taskIndex;
+
+            const label = document.createElement("label");
+            label.className = "task";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = !!saved.checks[id];
+
+            const text = document.createElement("span");
+            text.textContent = task;
+
+            checkbox.addEventListener("change",() => {
+                saved.checks[id] = checkbox.checked;
+                saveData();
+                updateProgress();
+            });
+
+            label.appendChild(checkbox);
+            label.appendChild(text);
+            content.appendChild(label);
+        });
+
+        details.appendChild(content);
+        grid.appendChild(details);
+    });
+
+    updateProgress();
 }
 
-function drum(start,volume){
- const osc=audioContext.createOscillator();
- const gain=audioContext.createGain();
- osc.type="sine";
- osc.frequency.setValueAtTime(100,start);
- osc.frequency.exponentialRampToValueAtTime(35,start+.22);
- gain.gain.setValueAtTime(volume,start);
- gain.gain.exponentialRampToValueAtTime(.0001,start+.32);
- osc.connect(gain);
- gain.connect(masterGain);
- osc.start(start);
- osc.stop(start+.35);
+function updateProgress() {
+    let total = 0;
+    let completed = 0;
+
+    routines.forEach((routine,index) => {
+        let categoryDone = 0;
+
+        routine.tasks.forEach((task,taskIndex) => {
+            total++;
+            const id = index + "-" + taskIndex;
+
+            if(saved.checks[id]) {
+                completed++;
+                categoryDone++;
+            }
+        });
+
+        const percent = categoryDone / routine.tasks.length * 100;
+
+        const bar = document.getElementById("bar-"+index);
+        const count = document.getElementById("count-"+index);
+
+        if(bar) bar.style.width = percent + "%";
+        if(count) count.textContent =
+            categoryDone + "/" + routine.tasks.length;
+    });
+
+    const percent = total ? Math.round(completed/total*100) : 0;
+
+    document.getElementById("percentage").textContent = percent + "%";
+    document.getElementById("progressFill").style.width = percent + "%";
+    document.getElementById("completed").textContent = completed;
+    document.getElementById("remaining").textContent = total-completed;
+    document.getElementById("total").textContent = total;
+
+    let message = "Every small step counts.";
+
+    if(percent === 100) message = "Amazing! You completed everything today.";
+    else if(percent >= 75) message = "Outstanding progress. Keep going!";
+    else if(percent >= 50) message = "You're halfway there. Stay consistent.";
+    else if(percent >= 25) message = "Good start. Keep building momentum.";
+
+    document.getElementById("progressMessage").textContent = message;
 }
 
-function scheduleMusic(){
- if(!audioContext||!musicStarted)return;
- const now=audioContext.currentTime;
- while(nextNoteTime<now+.2){
-  const section=sections[sectionIndex];
-  const note=section.melody[step%section.melody.length];
-  const strong=step%4===0;
-
-  piano(hz(note),nextNoteTime,strong?1.3:.9,strong?.30:.22);
-
-  if(step%4===2)piano(hz(note)*2,nextNoteTime,.55,.065);
-
-  if(strong){
-   const chord=section.chords[Math.floor(step/4)%section.chords.length];
-   chord.forEach((n,i)=>strings(hz(n),nextNoteTime+i*.025,1.15,.045));
-   piano(hz(chord[0]),nextNoteTime,1.5,.19);
-   drum(nextNoteTime,.14);
-  }
-  if(step%4===2)drum(nextNoteTime,.075);
-  if(step%8===7)drum(nextNoteTime,.035);
-
-  step++;
-  if(step%32===0)sectionIndex=(sectionIndex+1)%sections.length;
-  nextNoteTime+=section.tempo;
- }
+function changeWater(amount) {
+    saved.water = Math.max(0,Math.min(8,saved.water+amount));
+    document.getElementById("waterCount").textContent = saved.water;
+    saveData();
 }
 
-async function startMusic(){
- try{
-  setupAudio();
-  if(!audioContext)return;
-  if(audioContext.state==="suspended")await audioContext.resume();
-  if(musicStarted)return;
-  musicStarted=true;
-  nextNoteTime=audioContext.currentTime+.1;
-  scheduleMusic();
-  setInterval(scheduleMusic,60);
- }catch{}
+function resetToday() {
+    if(!confirm("Reset all of today's checkboxes and water progress?")) return;
+
+    saved = {checks:{},water:0};
+    saveData();
+    renderRoutines();
+    document.getElementById("waterCount").textContent = 0;
 }
 
-function updateVolume(){
- if(!masterGain||!audioContext)return;
- masterGain.gain.setTargetAtTime(Number(volumeSlider.value)/100*.45,audioContext.currentTime,.06);
-}
-volumeSlider.addEventListener("input",updateVolume);
+function exportData() {
+    const report = {
+        date:storageKey,
+        completed:saved.checks,
+        water:saved.water,
+        routines:routines
+    };
 
-window.addEventListener("load",startMusic);
-let interacted=false;
-async function firstInteraction(){
- if(interacted)return;
- interacted=true;
- await startMusic();
-}
-document.addEventListener("pointerdown",firstInteraction,{once:true});
-document.addEventListener("keydown",firstInteraction,{once:true});
-document.addEventListener("touchstart",firstInteraction,{once:true});
+    const blob = new Blob(
+        [JSON.stringify(report,null,2)],
+        {type:"application/json"}
+    );
 
-loadDay(currentDate);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "glowup-progress.json";
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString("en-US",{
+            hour:"2-digit",
+            minute:"2-digit",
+            second:"2-digit"
+        });
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("en-US",{
+            weekday:"long",
+            year:"numeric",
+            month:"long",
+            day:"numeric"
+        });
+
+    // Automatically load a fresh checklist on a new local date.
+    const newKey = todayKey();
+
+    if(newKey !== storageKey) {
+        storageKey = newKey;
+        saved = loadData();
+        renderRoutines();
+        document.getElementById("waterCount").textContent = saved.water;
+    }
+}
+
+let audioContext = null;
+let musicTimer = null;
+let musicPlaying = false;
+let musicNodes = [];
+
+function toggleMusic() {
+    if(musicPlaying) {
+        stopMusic();
+        return;
+    }
+
+    const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+    if(!AudioContextClass) {
+        alert("Your browser does not support ambient audio.");
+        return;
+    }
+
+    audioContext = audioContext || new AudioContextClass();
+    audioContext.resume();
+
+    musicPlaying = true;
+    document.getElementById("musicButton").textContent =
+        "♫ Stop Ambient Music";
+
+    // Original synthesized ambient piano-like tones.
+    // No external copyrighted recording is used.
+    const notes = [220,261.63,329.63,392,329.63,261.63];
+    let position = 0;
+
+    function playNote() {
+        if(!musicPlaying) return;
+
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = "sine";
+        osc.frequency.value = notes[position % notes.length];
+
+        gain.gain.setValueAtTime(0,audioContext.currentTime);
+        gain.gain.linearRampToValueAtTime(
+            0.035,audioContext.currentTime+0.15
+        );
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,audioContext.currentTime+2.5
+        );
+
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+
+        osc.start();
+        osc.stop(audioContext.currentTime+2.6);
+
+        position++;
+    }
+
+    playNote();
+    musicTimer = setInterval(playNote,650);
+}
+
+function stopMusic() {
+    musicPlaying = false;
+
+    if(musicTimer) clearInterval(musicTimer);
+
+    document.getElementById("musicButton").textContent =
+        "♫ Play Ambient Music";
+}
+
+renderRoutines();
+document.getElementById("waterCount").textContent = saved.water;
+
+updateClock();
+setInterval(updateClock,1000);
 </script>
 </body>
 </html>
 '@
 
-$desktop = [Environment]::GetFolderPath("Desktop")
-$filePath = Join-Path $desktop "build-your-own-shape.html"
-
-Set-Content -Path $filePath -Value $html -Encoding UTF8
+Set-Content -Path $htmlPath -Value $html -Encoding UTF8
 
 Write-Host ""
-Write-Host "========================================" -ForegroundColor Magenta
-Write-Host " BUILD YOUR OWN SHAPE CREATED!" -ForegroundColor Green
-Write-Host "========================================" -ForegroundColor Magenta
-Write-Host "Saved to: $filePath" -ForegroundColor Cyan
-Write-Host "Opening dashboard..." -ForegroundColor Green
+Write-Host "=====================================" -ForegroundColor Yellow
+Write-Host "       DAILY GLOW-UP TRACKER" -ForegroundColor Yellow
+Write-Host "=====================================" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Your website has been created!" -ForegroundColor Green
+Write-Host "Location: $htmlPath" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Opening your Glow-Up Tracker..." -ForegroundColor Green
 
-Start-Process $filePath
+Start-Process $htmlPath
+
+Write-Host ""
+Write-Host "You can close this PowerShell window now."
