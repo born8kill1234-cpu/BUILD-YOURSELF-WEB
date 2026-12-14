@@ -1,19 +1,4 @@
 
-# ==========================================
-# DAILY GLOW-UP TRACKER
-# Expandable checklist edition
-# ==========================================
-
-$ErrorActionPreference = "Stop"
-
-$folder = $PSScriptRoot
-if ([string]::IsNullOrWhiteSpace($folder)) {
-    $folder = [Environment]::GetFolderPath("Desktop")
-}
-
-$htmlPath = Join-Path $folder "glowup.html"
-
-$html = @'
 <!DOCTYPE html>
 <html lang="en">
 <head>
