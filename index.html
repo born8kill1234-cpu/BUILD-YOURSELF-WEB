@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B0712">
 <title>BUILD YOURSELF</title>
 
 <style>
@@ -56,8 +57,9 @@ header {
 }
 
 h1 {
-    font-size: clamp(30px, 6vw, 48px);
-    letter-spacing: -1.5px;
+    font-size: clamp(32px, 7vw, 52px);
+    letter-spacing: -1.8px;
+    font-weight: 850;
     color: var(--white);
 }
 
@@ -330,7 +332,7 @@ details[open] .chevron {
     color: white;
     font-size: 13px;
     left: 3px;
-    top: 0px;
+    top: 0;
 }
 
 .task:has(input:checked) span {
@@ -442,7 +444,7 @@ footer {
 
 <header>
     <div class="eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</div>
-    <h1>DAILY <span>GLOW-UP</span></h1>
+    <h1>BUILD <span>YOURSELF</span></h1>
     <p class="subtitle">Build good habits. Stay consistent. Make progress.</p>
 </header>
 
@@ -484,13 +486,14 @@ footer {
 </div>
 
 <div class="section-heading">YOUR DAILY ROUTINES</div>
-
 <div class="routines" id="routines"></div>
 
 <div class="water-card">
     <div class="panel-title">💧 Water Tracker</div>
     <div class="small-text">Track your water intake throughout the day.</div>
-    <div class="water-count"><span id="waterCount">0</span> / <span id="waterTarget">8</span> glasses</div>
+    <div class="water-count">
+        <span id="waterCount">0</span> / <span id="waterTarget">8</span> glasses
+    </div>
     <div class="water-track">
         <div class="water-fill" id="waterBar"></div>
     </div>
@@ -509,10 +512,12 @@ footer {
         <button class="pink" id="resetBtn">Reset Daily Progress</button>
         <button class="blue" id="musicBtn">♫ Play Background Music</button>
     </div>
-    <div class="small-text" id="musicStatus" style="margin-top:12px">Music is off. Press play to start.</div>
+    <div class="small-text" id="musicStatus" style="margin-top:12px">
+        Music is off. Press play to start.
+    </div>
 </div>
 
-<footer>DAILY GLOW-UP TRACKER · STAY CONSISTENT</footer>
+<footer>BUILD YOURSELF · STAY CONSISTENT</footer>
 </div>
 
 <script>
@@ -631,7 +636,7 @@ const routines = [
 ]}
 ];
 
-const STORAGE_KEY = "dailyGlowUpDataV3";
+const STORAGE_KEY = "buildYourselfDataV1";
 
 function localDateKey() {
     const d = new Date();
@@ -652,6 +657,7 @@ function loadData() {
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (!saved || saved.date !== localDateKey()) return freshData();
+
         return {
             date: saved.date,
             checks: saved.checks || {},
@@ -727,11 +733,13 @@ function renderRoutines() {
 
             checkbox.addEventListener("change", () => {
                 const key = index + "-" + taskIndex;
+
                 if (checkbox.checked) {
                     data.checks[key] = true;
                 } else {
                     delete data.checks[key];
                 }
+
                 saveData();
                 updateProgress();
             });
@@ -759,6 +767,7 @@ function updateProgress() {
 
         routine.tasks.forEach((task, taskIndex) => {
             total++;
+
             if (data.checks[index + "-" + taskIndex]) {
                 completed++;
                 categoryDone++;
@@ -787,6 +796,7 @@ function updateProgress() {
 
 function updateClock() {
     const now = new Date();
+
     document.getElementById("clock").textContent =
         now.toLocaleTimeString([], {
             hour: "2-digit",
@@ -811,10 +821,9 @@ function updateClock() {
 }
 
 function updateWater() {
-    const count = data.water;
-    document.getElementById("waterCount").textContent = count;
+    document.getElementById("waterCount").textContent = data.water;
     document.getElementById("waterBar").style.width =
-        Math.min(count / 8 * 100, 100) + "%";
+        Math.min(data.water / 8 * 100, 100) + "%";
 }
 
 document.getElementById("addWater").addEventListener("click", () => {
@@ -837,6 +846,7 @@ document.getElementById("resetWater").addEventListener("click", () => {
 
 document.getElementById("resetBtn").addEventListener("click", () => {
     if (!confirm("Reset all today's completed tasks and water intake?")) return;
+
     data = freshData();
     saveData();
     renderRoutines();
@@ -858,20 +868,23 @@ document.getElementById("exportBtn").addEventListener("click", () => {
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
+
     a.href = url;
-    a.download = "glowup-progress-" + data.date + ".json";
+    a.download = "build-yourself-progress-" + data.date + ".json";
     a.click();
+
     URL.revokeObjectURL(url);
 });
 
-// Background ambient music: starts only after clicking the button.
+// Background ambient music. Starts only after user interaction.
 let audioContext = null;
 let oscillators = [];
 let musicPlaying = false;
 let masterGain = null;
 
-function startMusic() {
+async function startMusic() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
     if (!AudioCtx) {
         document.getElementById("musicStatus").textContent =
             "Audio is not supported in this browser.";
@@ -879,10 +892,7 @@ function startMusic() {
     }
 
     audioContext = audioContext || new AudioCtx();
-
-    if (audioContext.state === "suspended") {
-        audioContext.resume();
-    }
+    await audioContext.resume();
 
     masterGain = audioContext.createGain();
     masterGain.gain.value = 0.035;
@@ -904,14 +914,19 @@ function startMusic() {
     });
 
     musicPlaying = true;
-    document.getElementById("musicBtn").textContent = "♫ Pause Background Music";
-    document.getElementById("musicStatus").textContent = "Ambient music is playing.";
+
+    document.getElementById("musicBtn").textContent =
+        "♫ Pause Background Music";
+
+    document.getElementById("musicStatus").textContent =
+        "Ambient music is playing.";
 }
 
 function stopMusic() {
-    oscillators.forEach(o => {
-        try { o.stop(); } catch {}
+    oscillators.forEach(oscillator => {
+        try { oscillator.stop(); } catch {}
     });
+
     oscillators = [];
     musicPlaying = false;
 
@@ -920,13 +935,21 @@ function stopMusic() {
         masterGain = null;
     }
 
-    document.getElementById("musicBtn").textContent = "♫ Play Background Music";
+    document.getElementById("musicBtn").textContent =
+        "♫ Play Background Music";
+
     document.getElementById("musicStatus").textContent = "Music is off.";
 }
 
 document.getElementById("musicBtn").addEventListener("click", () => {
-    if (musicPlaying) stopMusic();
-    else startMusic();
+    if (musicPlaying) {
+        stopMusic();
+    } else {
+        startMusic().catch(error => {
+            document.getElementById("musicStatus").textContent =
+                "Could not start music. Try again.";
+        });
+    }
 });
 
 renderRoutines();
@@ -936,16 +959,3 @@ setInterval(updateClock, 1000);
 </script>
 </body>
 </html>
-'@
-
-Set-Content -Path $htmlPath -Value $html -Encoding UTF8
-
-Write-Host ""
-Write-Host "==========================================" -ForegroundColor Magenta
-Write-Host " DAILY GLOW-UP TRACKER CREATED!" -ForegroundColor White
-Write-Host "==========================================" -ForegroundColor Magenta
-Write-Host ""
-Write-Host "File: $htmlPath" -ForegroundColor Cyan
-Write-Host "Opening your tracker..." -ForegroundColor Green
-
-Start-Process $htmlPath
