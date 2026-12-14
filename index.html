@@ -1,4 +1,143 @@
 
+# ============================================================
+# BUILD YOURSELF — COMPLETE WEBSITE GENERATOR
+# Creates:
+#   1. glowup.html
+#   2. shinigami_phonk.wav
+#
+# Run this PowerShell script. Upload BOTH generated files
+# to the same folder in your GitHub repository.
+# ============================================================
+
+$ErrorActionPreference = "Stop"
+
+$projectFolder = $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($projectFolder)) {
+    $projectFolder = Get-Location
+}
+
+$htmlPath = Join-Path $projectFolder "glowup.html"
+$musicPath = Join-Path $projectFolder "shinigami_phonk.wav"
+
+# ------------------------------------------------------------
+# GENERATE ORIGINAL SHINIGAMI PHONK BACKGROUND MUSIC
+# ------------------------------------------------------------
+
+function New-ShinigamiPhonk {
+    param(
+        [string]$OutputPath
+    )
+
+    $sampleRate = 44100
+    $bitsPerSample = 16
+    $channels = 1
+    $stepDuration = 0.25
+    $stepsPerBar = 8
+    $bars = 4
+    $totalSteps = $stepsPerBar * $bars
+    $samplesPerStep = [int]($sampleRate * $stepDuration)
+    $totalSamples = $samplesPerStep * $totalSteps
+
+    $stream = [System.IO.File]::Create($OutputPath)
+    $writer = New-Object System.IO.BinaryWriter($stream)
+
+    try {
+        $dataSize = $totalSamples * 2
+        $byteRate = $sampleRate * $channels * ($bitsPerSample / 8)
+        $blockAlign = $channels * ($bitsPerSample / 8)
+
+        $writer.Write([System.Text.Encoding]::ASCII.GetBytes("RIFF"))
+        $writer.Write([int](36 + $dataSize))
+        $writer.Write([System.Text.Encoding]::ASCII.GetBytes("WAVE"))
+        $writer.Write([System.Text.Encoding]::ASCII.GetBytes("fmt "))
+        $writer.Write([int]16)
+        $writer.Write([int16]1)
+        $writer.Write([int16]$channels)
+        $writer.Write([int]$sampleRate)
+        $writer.Write([int]$byteRate)
+        $writer.Write([int16]$blockAlign)
+        $writer.Write([int16]$bitsPerSample)
+        $writer.Write([System.Text.Encoding]::ASCII.GetBytes("data"))
+        $writer.Write([int]$dataSize)
+
+        $pattern = @(
+            "kick", "cowbell", "bass", "snare",
+            "kick", "cowbell", "bass", "snare"
+        )
+
+        $script:phonkNoiseSeed = 123456
+
+        for ($step = 0; $step -lt $totalSteps; $step++) {
+            $kind = $pattern[$step % $pattern.Length]
+
+            for ($i = 0; $i -lt $samplesPerStep; $i++) {
+                $t = $i / $sampleRate
+                $sample = 0.0
+
+                # Deep kick
+                if ($kind -eq "kick" -and $t -lt 0.22) {
+                    $envelope = [Math]::Exp(-$t * 18)
+                    $frequency = 48 + (100 * [Math]::Exp(-$t * 24))
+                    $sample += [Math]::Sin(2 * [Math]::PI * $frequency * $t) * $envelope * 0.95
+                }
+
+                # Metallic phonk cowbell
+                if ($kind -eq "cowbell" -and $t -lt 0.19) {
+                    $envelope = [Math]::Exp(-$t * 17)
+                    $bell = [Math]::Sin(2 * [Math]::PI * 587 * $t)
+                    $bell += 0.65 * [Math]::Sin(2 * [Math]::PI * 845 * $t)
+                    $bell += 0.35 * [Math]::Sin(2 * [Math]::PI * 1130 * $t)
+                    $sample += $bell * $envelope * 0.32
+                }
+
+                # Distorted low bass
+                if ($kind -eq "bass" -and $t -lt 0.23) {
+                    $envelope = [Math]::Exp(-$t * 8)
+                    $bass = [Math]::Sin(2 * [Math]::PI * 55 * $t)
+                    $bass += 0.35 * [Math]::Sin(2 * [Math]::PI * 110 * $t)
+                    $sample += [Math]::Tanh($bass * 2.2) * $envelope * 0.62
+                }
+
+                # Snare with noise layer
+                if ($kind -eq "snare" -and $t -lt 0.16) {
+                    $script:phonkNoiseSeed = ($script:phonkNoiseSeed * 16807) % 2147483647
+                    $noise = (($script:phonkNoiseSeed / 2147483647.0) * 2.0) - 1.0
+                    $envelope = [Math]::Exp(-$t * 24)
+                    $tone = [Math]::Sin(2 * [Math]::PI * 185 * $t)
+                    $sample += (($noise * 0.72) + ($tone * 0.28)) * $envelope * 0.52
+                }
+
+                # Light rhythmic texture
+                if ($step % 2 -eq 1 -and $t -lt 0.035) {
+                    $sample += [Math]::Sin(2 * [Math]::PI * 2400 * $t) *
+                               [Math]::Exp(-$t * 90) * 0.10
+                }
+
+                # Soft clipping and volume control
+                $sample = [Math]::Tanh($sample * 1.25) * 0.88
+                $sample = [Math]::Max(-1.0, [Math]::Min(1.0, $sample))
+
+                $pcm = [int]($sample * 32767)
+                $writer.Write([int16]$pcm)
+            }
+        }
+    }
+    finally {
+        $writer.Flush()
+        $writer.Dispose()
+        $stream.Dispose()
+    }
+}
+
+Write-Host "Generating Shinigami Phonk background music..." -ForegroundColor Magenta
+New-ShinigamiPhonk -OutputPath $musicPath
+Write-Host "Music created successfully." -ForegroundColor Green
+
+# ------------------------------------------------------------
+# WEBSITE
+# ------------------------------------------------------------
+
+$html = @'
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,710 +157,1033 @@
     --lavender: #C9A2F0;
     --blue: #83BFFF;
     --pink: #FF91A8;
-    --white: #F4EAFE;
+    --text: #F4EAFE;
     --muted: #A99AB8;
+    --green: #9FE6C0;
+    --shadow: 0 0 28px rgba(165,107,203,.10);
 }
 
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    background:
-        radial-gradient(ellipse at 15% 0%, rgba(113,65,145,.13), transparent 42%),
-        radial-gradient(ellipse at 90% 80%, rgba(73,48,95,.09), transparent 40%),
-        var(--bg);
-    color: var(--white);
-    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
     min-height: 100vh;
-    padding: 28px 16px 50px;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(112,65,145,.17), transparent 42%),
+        radial-gradient(ellipse at 90% 35%, rgba(75,105,160,.08), transparent 36%),
+        var(--bg);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
 }
 
-.container {
-    max-width: 950px;
-    margin: auto;
+button, input {
+    font: inherit;
 }
 
-header {
-    margin-bottom: 28px;
+button {
+    cursor: pointer;
+}
+
+.page {
+    width: min(1100px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 38px 0 70px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 34px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--lavender);
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--pink);
+    background: rgba(165,107,203,.10);
+    box-shadow: 0 0 18px rgba(165,107,203,.15);
+    font-size: 17px;
+}
+
+.live-clock {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: right;
+    line-height: 1.7;
+}
+
+.hero {
+    position: relative;
+    padding: 35px 30px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 23px;
+    background:
+        linear-gradient(120deg, rgba(165,107,203,.12), transparent 55%),
+        linear-gradient(135deg, #171020, #100B19);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    right: -80px;
+    top: -115px;
+    background: rgba(165,107,203,.12);
+    filter: blur(30px);
+    pointer-events: none;
 }
 
 .eyebrow {
-    color: var(--purple);
+    color: var(--pink);
     font-size: 11px;
-    letter-spacing: 4px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 3px;
     margin-bottom: 12px;
 }
 
 h1 {
-    font-size: clamp(32px, 7vw, 52px);
-    letter-spacing: -1.8px;
-    font-weight: 850;
-    color: var(--white);
+    margin: 0;
+    font-size: clamp(35px, 7vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1.05;
+    font-weight: 900;
+    background: linear-gradient(90deg, #F4EAFE, #C9A2F0 48%, #83BFFF);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
-h1 span {
-    color: var(--lavender);
-    text-shadow: 0 0 18px rgba(165,107,203,.25);
-}
-
-.subtitle {
+.hero-subtitle {
     color: var(--muted);
-    margin-top: 9px;
+    margin: 15px 0 0;
     font-size: 14px;
+    line-height: 1.7;
+    max-width: 520px;
 }
 
-.clock-card {
-    background: linear-gradient(135deg, #191124, #110C19);
-    border: 1px solid var(--border);
-    padding: 22px;
-    border-radius: 18px;
-    margin-bottom: 18px;
-    display: flex;
+.date-pill {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.clock {
-    font-size: 29px;
-    font-weight: 700;
+    gap: 8px;
+    margin-top: 23px;
+    padding: 9px 13px;
+    border: 1px solid rgba(201,162,240,.23);
+    border-radius: 30px;
     color: var(--lavender);
+    background: rgba(165,107,203,.08);
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: 1px;
 }
 
-.date {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 5px;
-}
-
-.status {
-    color: var(--blue);
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 700;
+.dashboard {
+    display: grid;
+    grid-template-columns: 1.35fr .85fr;
+    gap: 16px;
+    margin-bottom: 18px;
 }
 
 .panel {
-    background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 22px;
-    margin-bottom: 18px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.15);
+    border-radius: 19px;
+    padding: 21px;
+    background: linear-gradient(145deg, rgba(33,22,43,.92), rgba(23,16,32,.96));
+    box-shadow: var(--shadow);
 }
 
-.panel-title {
-    font-size: 16px;
-    font-weight: 700;
-    margin-bottom: 17px;
-    color: var(--white);
-}
-
-.progress-info {
+.panel-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 11px;
-    gap: 10px;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.panel-heading h2 {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.small-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
 }
 
 .progress-number {
-    font-size: 27px;
-    font-weight: 800;
+    font-size: 38px;
+    font-weight: 850;
+    letter-spacing: -2px;
     color: var(--lavender);
-}
-
-.small-text {
-    font-size: 12px;
-    color: var(--muted);
 }
 
 .progress-track {
+    width: 100%;
     height: 9px;
     border-radius: 20px;
-    background: #2B2035;
+    background: #30223A;
     overflow: hidden;
+    margin: 13px 0 12px;
 }
 
 .progress-fill {
-    height: 100%;
     width: 0%;
-    border-radius: 20px;
-    background: linear-gradient(90deg, #79529A, #B783D8);
-    box-shadow: 0 0 12px rgba(165,107,203,.3);
-    transition: width .35s ease;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #A56BCB, #83BFFF, #FF91A8);
+    box-shadow: 0 0 15px rgba(165,107,203,.35);
+    transition: width .45s ease;
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 18px;
-}
-
-.stat {
-    background: #21162B;
-    padding: 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(73,48,95,.5);
-}
-
-.stat strong {
-    display: block;
-    font-size: 21px;
-    color: var(--lavender);
-}
-
-.stat span {
-    font-size: 11px;
-    color: var(--muted);
-}
-
-.section-heading {
-    margin: 28px 0 13px;
-    font-size: 13px;
-    letter-spacing: 2px;
-    color: var(--muted);
-    font-weight: 700;
-}
-
-.routines {
+.stats-row {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stats-row strong {
+    color: var(--text);
+}
+
+.water-count {
+    color: var(--blue);
+    font-size: 32px;
+    font-weight: 850;
+}
+
+.water-controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.water-btn {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: rgba(131,191,255,.08);
+    color: var(--blue);
+    font-size: 20px;
+    transition: .2s;
+}
+
+.water-btn:hover {
+    background: rgba(131,191,255,.18);
+    transform: translateY(-2px);
+}
+
+.water-note {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 11px;
+    line-height: 1.5;
+}
+
+.music-card {
+    margin-bottom: 22px;
+    padding: 18px 20px;
+    border: 1px solid rgba(165,107,203,.45);
+    border-radius: 18px;
+    background:
+        linear-gradient(110deg, rgba(165,107,203,.13), transparent 55%),
+        #171020;
+    box-shadow: 0 0 25px rgba(165,107,203,.09);
+}
+
+.music-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.music-heading {
+    display: flex;
+    align-items: center;
     gap: 12px;
 }
 
-details.routine {
-    display: block;
-    width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    overflow: hidden;
-    transition: border-color .2s, box-shadow .2s;
-}
-
-details.routine[open] {
-    border-color: #79529A;
-    box-shadow: 0 0 18px rgba(165,107,203,.09);
-}
-
-summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 18px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-summary::-webkit-details-marker {
-    display: none;
-}
-
-.category-icon {
+.music-icon {
     width: 42px;
     height: 42px;
     display: grid;
     place-items: center;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: #2A1B38;
-    color: var(--lavender);
-    font-size: 19px;
+    border-radius: 13px;
+    border: 1px solid rgba(255,145,168,.35);
+    background: rgba(255,145,168,.08);
+    color: var(--pink);
+    font-size: 20px;
 }
 
-.category-info {
+.music-title {
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 1.7px;
+}
+
+.music-subtitle {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.music-status {
+    color: var(--pink);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+.music-button {
+    border: 1px solid rgba(201,162,240,.4);
+    color: var(--text);
+    background: rgba(165,107,203,.14);
+    padding: 10px 16px;
+    border-radius: 11px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .2s;
+}
+
+.music-button:hover {
+    background: rgba(165,107,203,.25);
+    box-shadow: 0 0 16px rgba(165,107,203,.16);
+}
+
+.volume-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.volume-row label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+#volumeSlider {
+    flex: 1;
+    accent-color: var(--lavender);
+    cursor: pointer;
+}
+
+#volumeValue {
+    color: var(--lavender);
+    min-width: 34px;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 31px 2px 14px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+.section-heading span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.routine-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.routine-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(130deg, #171020, #110C19);
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.routine-card.open {
+    border-color: rgba(165,107,203,.75);
+    box-shadow: 0 0 20px rgba(165,107,203,.08);
+}
+
+.routine-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px 18px;
+    color: var(--text);
+    border: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.routine-icon {
+    flex: 0 0 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(165,107,203,.10);
+    border: 1px solid rgba(165,107,203,.24);
+    color: var(--lavender);
+    font-size: 16px;
+}
+
+.routine-info {
     flex: 1;
     min-width: 0;
 }
 
-.category-name {
-    font-weight: 700;
-    font-size: 14px;
-    margin-bottom: 5px;
-}
-
-.category-meta {
-    color: var(--muted);
+.routine-name {
     font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.2px;
 }
 
-.category-percent {
+.routine-meta {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.routine-percent {
     color: var(--lavender);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 35px;
+    text-align: right;
 }
 
 .chevron {
     color: var(--muted);
+    font-size: 14px;
     transition: transform .25s;
-    font-size: 16px;
 }
 
-details[open] .chevron {
+.routine-card.open .chevron {
     transform: rotate(180deg);
 }
 
-.category-progress {
+.routine-progress {
     height: 3px;
-    background: #2B2035;
+    background: #30223A;
 }
 
-.category-progress div {
+.routine-progress-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #79529A, #B783D8);
-    transition: width .3s;
+    background: linear-gradient(90deg, var(--purple), var(--blue));
+    transition: width .35s;
 }
 
-.task-list {
-    padding: 8px 18px 17px;
-    border-top: 1px solid rgba(73,48,95,.4);
-    animation: appear .25s ease;
+.routine-content {
+    display: none;
+    padding: 4px 18px 17px;
+    animation: reveal .25s ease;
 }
 
-@keyframes appear {
+.routine-card.open .routine-content {
+    display: block;
+}
+
+@keyframes reveal {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 .task {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 4px;
-    border-bottom: 1px solid rgba(73,48,95,.22);
-    font-size: 13px;
-    color: #E6D9EF;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 2px;
+    border-bottom: 1px solid rgba(73,48,95,.38);
     cursor: pointer;
 }
 
 .task:last-child {
-    border-bottom: none;
+    border-bottom: 0;
 }
 
 .task input {
     appearance: none;
-    width: 19px;
-    height: 19px;
-    flex-shrink: 0;
-    border: 1.5px solid #795D91;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    margin-top: 1px;
+    border: 1px solid #74578B;
     border-radius: 6px;
-    background: #171020;
+    background: #21162B;
     cursor: pointer;
     position: relative;
     transition: .2s;
 }
 
 .task input:checked {
-    background: #8055A1;
-    border-color: #B783D8;
-    box-shadow: 0 0 9px rgba(165,107,203,.3);
+    background: linear-gradient(135deg, #A56BCB, #83BFFF);
+    border-color: transparent;
+    box-shadow: 0 0 12px rgba(165,107,203,.28);
 }
 
 .task input:checked::after {
     content: "✓";
     position: absolute;
-    color: white;
-    font-size: 13px;
     left: 3px;
-    top: 0;
+    top: -1px;
+    color: #100B19;
+    font-size: 13px;
+    font-weight: 900;
 }
 
-.task:has(input:checked) span {
-    color: #91849D;
-    text-decoration: line-through;
-}
-
-.task input:focus-visible,
-button:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 3px;
-}
-
-.water-card {
-    background: linear-gradient(135deg, #171020, #111725);
-    border: 1px solid #49305F;
-    padding: 22px;
-    border-radius: 18px;
-    margin-top: 22px;
-}
-
-.water-count {
-    font-size: 30px;
-    color: var(--blue);
-    font-weight: 800;
-    margin: 12px 0;
-}
-
-.water-buttons {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin-top: 16px;
-}
-
-button {
-    background: #2A1B38;
-    border: 1px solid #63477D;
-    color: var(--white);
-    padding: 11px 15px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: 600;
+.task-text {
+    color: #E6D9F0;
     font-size: 12px;
-    transition: .2s;
+    line-height: 1.5;
+    transition: color .2s;
 }
 
-button:hover {
-    border-color: var(--purple);
-    background: #382448;
-    transform: translateY(-1px);
-}
-
-button.blue {
-    background: #15263A;
-    border-color: #315B88;
-    color: var(--blue);
-}
-
-button.pink {
-    background: #321A25;
-    border-color: #844052;
-    color: var(--pink);
-}
-
-.water-track {
-    height: 9px;
-    border-radius: 20px;
-    background: #253044;
-    overflow: hidden;
-    margin-top: 10px;
-}
-
-.water-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #477EBA, #83BFFF);
-    transition: width .3s;
+.task input:checked + .task-text {
+    color: #8F829C;
+    text-decoration: line-through;
 }
 
 .bottom-actions {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
-    margin-top: 20px;
+    gap: 10px;
+    margin-top: 22px;
 }
 
-footer {
+.action-btn {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 15px;
+    background: #171020;
+    color: var(--lavender);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    border-color: var(--lavender);
+    background: #21162B;
+    transform: translateY(-2px);
+}
+
+.action-btn.danger {
+    color: var(--pink);
+}
+
+.footer {
     text-align: center;
-    color: #776B82;
-    font-size: 11px;
-    margin-top: 30px;
+    color: #74667F;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-top: 38px;
 }
 
-@media(max-width:550px) {
-    body { padding: 20px 12px 35px; }
-    .panel, .clock-card, .water-card { padding: 17px; }
-    .stats { gap: 7px; }
-    .stat { padding: 11px; }
-    .stat strong { font-size: 18px; }
-    summary { padding: 15px 12px; }
-    .task-list { padding-left: 13px; padding-right: 13px; }
+.toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    opacity: 0;
+    pointer-events: none;
+    background: #21162B;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 11px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    transition: .25s;
+    z-index: 20;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@media (max-width: 700px) {
+    .page {
+        width: min(100% - 22px, 550px);
+        padding-top: 23px;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 27px 21px;
+    }
+
+    .music-card {
+        padding: 15px;
+    }
+
+    .music-top {
+        align-items: flex-start;
+    }
+
+    .music-button {
+        padding: 9px 12px;
+    }
+
+    .routine-header {
+        padding: 15px 13px;
+    }
+
+    .routine-content {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
 }
 </style>
 </head>
 
 <body>
-<div class="container">
+<div class="page">
 
-<header>
-    <div class="eyebrow">YOUR PERSONAL PRODUCTIVITY SPACE</div>
-    <h1>BUILD <span>YOURSELF</span></h1>
-    <p class="subtitle">Build good habits. Stay consistent. Make progress.</p>
-</header>
-
-<div class="clock-card">
-    <div>
-        <div class="clock" id="clock">00:00:00</div>
-        <div class="date" id="date"></div>
-    </div>
-    <div class="status">● DAILY TRACKER ACTIVE</div>
-</div>
-
-<div class="panel">
-    <div class="progress-info">
-        <div>
-            <div class="panel-title">Overall Progress</div>
-            <div class="small-text" id="progressText">0 of 0 tasks completed</div>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">✦</div>
+            <span>PERSONAL PROGRESS SYSTEM</span>
         </div>
-        <div class="progress-number" id="overallPercent">0%</div>
-    </div>
-
-    <div class="progress-track">
-        <div class="progress-fill" id="overallBar"></div>
-    </div>
-
-    <div class="stats">
-        <div class="stat">
-            <strong id="completedCount">0</strong>
-            <span>Completed</span>
+        <div class="live-clock">
+            <div id="clock">--:--:--</div>
+            <div id="dateText">Loading date...</div>
         </div>
-        <div class="stat">
-            <strong id="remainingCount">0</strong>
-            <span>Remaining</span>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow">DISCIPLINE • CONSISTENCY • PROGRESS</div>
+        <h1>BUILD<br>YOURSELF.</h1>
+        <p class="hero-subtitle">
+            Small actions. Better habits. Consistent progress.
+            Show up for yourself and make today count.
+        </p>
+        <div class="date-pill">
+            <span>✦</span>
+            <span id="heroDate">YOUR DAILY JOURNEY</span>
         </div>
-        <div class="stat">
-            <strong id="categoryCount">13</strong>
-            <span>Categories</span>
+    </section>
+
+    <section class="dashboard">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>DAILY PROGRESS</h2>
+                <span class="small-label">TODAY'S PERFORMANCE</span>
+            </div>
+
+            <div class="progress-number" id="overallPercent">0%</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="overallBar"></div>
+            </div>
+
+            <div class="stats-row">
+                <span><strong id="completedCount">0</strong> completed</span>
+                <span><strong id="remainingCount">0</strong> remaining</span>
+                <span><strong id="totalCount">0</strong> total</span>
+            </div>
         </div>
-    </div>
-</div>
 
-<div class="section-heading">YOUR DAILY ROUTINES</div>
-<div class="routines" id="routines"></div>
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>WATER TRACKER</h2>
+                <span class="small-label">GLASSES</span>
+            </div>
 
-<div class="water-card">
-    <div class="panel-title">💧 Water Tracker</div>
-    <div class="small-text">Track your water intake throughout the day.</div>
-    <div class="water-count">
-        <span id="waterCount">0</span> / <span id="waterTarget">8</span> glasses
-    </div>
-    <div class="water-track">
-        <div class="water-fill" id="waterBar"></div>
-    </div>
-    <div class="water-buttons">
-        <button class="blue" id="addWater">+ Add a glass</button>
-        <button id="removeWater">− Remove</button>
-        <button class="pink" id="resetWater">Reset</button>
-    </div>
-</div>
+            <div class="water-count"><span id="waterCount">0</span> / 8</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="waterBar"
+                     style="background:linear-gradient(90deg,#83BFFF,#C9A2F0)"></div>
+            </div>
 
-<div class="panel" style="margin-top:18px">
-    <div class="panel-title">⚙ Daily Controls</div>
-    <div class="small-text">Your progress is saved automatically in this browser.</div>
+            <div class="water-controls">
+                <button class="water-btn" id="waterMinus" aria-label="Remove one glass">−</button>
+                <button class="water-btn" id="waterPlus" aria-label="Add one glass">+</button>
+                <span class="small-label">Track your water intake</span>
+            </div>
+            <div class="water-note">A simple reminder to stay hydrated throughout the day.</div>
+        </div>
+    </section>
+
+    <section class="music-card">
+        <div class="music-top">
+            <div class="music-heading">
+                <div class="music-icon">♫</div>
+                <div>
+                    <div class="music-title">SHINIGAMI PHONK</div>
+                    <div class="music-subtitle">YOUR DAILY BACKGROUND SOUNDTRACK</div>
+                    <div class="music-status" id="musicStatus">STARTING MUSIC...</div>
+                </div>
+            </div>
+            <button class="music-button" id="musicToggle">PAUSE</button>
+        </div>
+
+        <div class="volume-row">
+            <label for="volumeSlider">VOLUME</label>
+            <input type="range" id="volumeSlider" min="0" max="100" value="65">
+            <span id="volumeValue">65%</span>
+        </div>
+
+        <audio id="backgroundMusic" src="shinigami_phonk.wav"
+               loop preload="auto"></audio>
+    </section>
+
+    <div class="section-heading">
+        <h2>YOUR DAILY ROUTINE</h2>
+        <span>OPEN EACH SECTION TO VIEW TASKS</span>
+    </div>
+
+    <main class="routine-list" id="routineList"></main>
+
     <div class="bottom-actions">
-        <button id="exportBtn">↓ Export Progress</button>
-        <button class="pink" id="resetBtn">Reset Daily Progress</button>
-        <button class="blue" id="musicBtn">♫ Play Background Music</button>
+        <button class="action-btn" id="exportBtn">↗ EXPORT PROGRESS</button>
+        <button class="action-btn danger" id="resetBtn">↻ RESET TODAY</button>
     </div>
-    <div class="small-text" id="musicStatus" style="margin-top:12px">
-        Music is off. Press play to start.
-    </div>
+
+    <footer class="footer">
+        BUILT THROUGH CONSISTENCY · ONE DAY AT A TIME
+    </footer>
 </div>
 
-<footer>BUILD YOURSELF · STAY CONSISTENT</footer>
-</div>
+<div class="toast" id="toast"></div>
 
 <script>
+"use strict";
+
+/* ----------------------------------------------------------
+   ROUTINE DATA
+---------------------------------------------------------- */
+
 const routines = [
-{
- name:"MORNING ROUTINE", icon:"☀️", tasks:[
- "Wake up at your planned time",
- "Drink a glass of water",
- "Make your bed",
- "Open the curtains and get some daylight",
- "Organize your room",
- "Prepare for the day"
-]},
-{
- name:"MORNING SHOWER", icon:"🚿", tasks:[
- "Prepare clean clothes and towel",
- "Take a comfortable shower",
- "Wash face gently with face wash",
- "Clean and dry your body gently",
- "Dry your hair properly",
- "Wear fresh clothes"
-]},
-{
- name:"FACIAL GLOW-UP", icon:"✧", tasks:[
- "Apply rose water if comfortable",
- "Apply Vitamin C serum as tolerated",
- "Apply Pond's Hydra Miracle moisturizer",
- "Apply Dot & Key sunscreen",
- "Apply sunscreen to exposed skin",
- "Avoid touching or picking your face"
-]},
-{
- name:"LIP CARE", icon:"♡", tasks:[
- "Apply lip oil",
- "Use Vaseline when lips feel dry",
- "Avoid licking or picking lips",
- "Keep lips comfortably moisturized"
-]},
-{
- name:"BODY GLOW-UP", icon:"✦", tasks:[
- "Use regular soap gently when needed",
- "Apply Vaseline to dry areas if needed",
- "Keep hands and nails clean",
- "Keep elbows and knees comfortable",
- "Wear clean clothes"
-]},
-{
- name:"HAIR & SCALP CARE", icon:"〰", tasks:[
- "Keep hair clean",
- "Comb hair gently",
- "Avoid excessive heat styling",
- "Keep scalp comfortable",
- "Follow a consistent hair-washing routine"
-]},
-{
- name:"BREAKFAST & NUTRITION", icon:"🥣", tasks:[
- "Have a balanced breakfast",
- "Include protein when available",
- "Eat fruit or vegetables when available",
- "Drink enough water",
- "Do not skip meals",
- "Enjoy a balanced lunch and dinner"
-]},
-{
- name:"STUDY ROUTINE", icon:"📚", tasks:[
- "Organize your study desk",
- "Prepare books and stationery",
- "Review previous lessons",
- "Set today's study targets",
- "Study mathematics",
- "Study English",
- "Study science",
- "Complete homework",
- "Take comfortable short breaks",
- "Review what you learned"
-]},
-{
- name:"FITNESS & MOVEMENT", icon:"⚡", tasks:[
- "Do some comfortable stretching",
- "Take a short walk",
- "Move around between study sessions",
- "Maintain comfortable posture",
- "Take breaks from prolonged sitting"
-]},
-{
- name:"PERSONAL GROOMING", icon:"◇", tasks:[
- "Keep nails clean",
- "Keep hair neat",
- "Brush teeth",
- "Wear clean clothes",
- "Keep personal items organized"
-]},
-{
- name:"EVENING ROUTINE", icon:"🌆", tasks:[
- "Organize your study materials",
- "Review unfinished tasks",
- "Tidy your room",
- "Spend some time away from screens",
- "Prepare things for tomorrow"
-]},
-{
- name:"NIGHT SKINCARE", icon:"🌙", tasks:[
- "Wash face gently",
- "Apply rose water if comfortable",
- "Apply moisturizer",
- "Use Vaseline on dry lips",
- "Avoid unnecessary extra products"
-]},
-{
- name:"SLEEP ROUTINE", icon:"☾", tasks:[
- "Finish important tasks",
- "Put away unnecessary distractions",
- "Prepare clothes for tomorrow",
- "Keep your sleeping space comfortable",
- "Go to bed at a consistent time"
-]}
+    {
+        id: "morning",
+        icon: "☀",
+        name: "MORNING ROUTINE",
+        tasks: [
+            "Wake up and get out of bed",
+            "Make your bed",
+            "Drink a glass of water",
+            "Open the curtains and get some daylight",
+            "Brush your teeth",
+            "Spend a few minutes planning the day"
+        ]
+    },
+    {
+        id: "shower",
+        icon: "◈",
+        name: "MORNING SHOWER",
+        tasks: [
+            "Take a comfortable shower",
+            "Wash your face gently during the shower",
+            "Clean your body with regular soap",
+            "Rinse properly",
+            "Dry your skin gently with a clean towel"
+        ]
+    },
+    {
+        id: "facial",
+        icon: "✧",
+        name: "FACIAL GLOW-UP",
+        tasks: [
+            "Apply rose water if it suits your skin",
+            "Apply Vitamin C serum if your skin tolerates it",
+            "Apply Pond's Hydra Miracle moisturizer",
+            "Apply sunscreen during daytime",
+            "Avoid touching your face unnecessarily"
+        ]
+    },
+    {
+        id: "lips",
+        icon: "♡",
+        name: "LIP CARE",
+        tasks: [
+            "Apply lip balm or lip oil",
+            "Use Vaseline if your lips feel dry",
+            "Reapply lip protection when needed",
+            "Avoid licking or picking your lips"
+        ]
+    },
+    {
+        id: "body",
+        icon: "◇",
+        name: "BODY GLOW-UP",
+        tasks: [
+            "Wear clean clothes",
+            "Keep hands and nails clean",
+            "Use Vaseline on dry areas if needed",
+            "Maintain basic personal hygiene",
+            "Keep a clean towel and personal items"
+        ]
+    },
+    {
+        id: "hair",
+        icon: "⌁",
+        name: "HAIR & SCALP CARE",
+        tasks: [
+            "Keep hair and scalp clean",
+            "Use shampoo when needed",
+            "Rinse shampoo thoroughly",
+            "Avoid scratching the scalp",
+            "Comb or style hair gently"
+        ]
+    },
+    {
+        id: "breakfast",
+        icon: "◉",
+        name: "BREAKFAST & NUTRITION",
+        tasks: [
+            "Have a balanced breakfast",
+            "Include a source of protein if available",
+            "Eat fruit or vegetables when available",
+            "Drink water throughout the morning",
+            "Avoid skipping meals to follow a routine"
+        ]
+    },
+    {
+        id: "study",
+        icon: "▤",
+        name: "STUDY ROUTINE",
+        tasks: [
+            "Review today's study plan",
+            "Complete the most important study task",
+            "Take short breaks between study sessions",
+            "Revise previously learned topics",
+            "Organize books and study materials"
+        ]
+    },
+    {
+        id: "fitness",
+        icon: "↗",
+        name: "FITNESS & MOVEMENT",
+        tasks: [
+            "Do comfortable stretching",
+            "Take a walk or enjoy light movement",
+            "Take breaks from sitting for long periods",
+            "Maintain comfortable posture",
+            "Allow your body enough rest"
+        ]
+    },
+    {
+        id: "grooming",
+        icon: "✦",
+        name: "PERSONAL GROOMING",
+        tasks: [
+            "Keep nails clean",
+            "Keep clothes neat",
+            "Use deodorant if needed",
+            "Keep shoes and belongings tidy",
+            "Check that your everyday essentials are ready"
+        ]
+    },
+    {
+        id: "evening",
+        icon: "☾",
+        name: "EVENING ROUTINE",
+        tasks: [
+            "Take a break after the day's activities",
+            "Tidy your room or desk",
+            "Review what you completed today",
+            "Prepare materials for tomorrow",
+            "Spend some time away from screens"
+        ]
+    },
+    {
+        id: "nightskin",
+        icon: "✧",
+        name: "NIGHT SKINCARE",
+        tasks: [
+            "Wash your face gently",
+            "Apply moisturizer",
+            "Apply lip balm or Vaseline",
+            "Avoid using too many active skincare products together",
+            "Keep your skincare items clean"
+        ]
+    },
+    {
+        id: "sleep",
+        icon: "☽",
+        name: "SLEEP ROUTINE",
+        tasks: [
+            "Put away unnecessary distractions",
+            "Prepare clothes and essentials for tomorrow",
+            "Keep your sleeping area comfortable",
+            "Relax before bedtime",
+            "Aim for a consistent sleep schedule"
+        ]
+    }
 ];
 
-const STORAGE_KEY = "buildYourselfDataV1";
+/* ----------------------------------------------------------
+   DATE AND STORAGE
+---------------------------------------------------------- */
 
-function localDateKey() {
-    const d = new Date();
-    return d.getFullYear() + "-" +
-        String(d.getMonth()+1).padStart(2,"0") + "-" +
-        String(d.getDate()).padStart(2,"0");
-}
+const STORAGE_KEY = "buildYourselfDailyProgressV1";
+const TODAY = new Date().toLocaleDateString("en-CA");
 
-function freshData() {
-    return {
-        date: localDateKey(),
-        checks: {},
-        water: 0
-    };
-}
+let state = {
+    date: TODAY,
+    checks: {},
+    water: 0
+};
 
-function loadData() {
+function loadState() {
     try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (!saved || saved.date !== localDateKey()) return freshData();
+        const saved = localStorage.getItem(STORAGE_KEY);
 
-        return {
-            date: saved.date,
-            checks: saved.checks || {},
-            water: Math.max(0, Number(saved.water) || 0)
+        if (saved) {
+            const parsed = JSON.parse(saved);
+
+            if (parsed.date === TODAY) {
+                state = {
+                    date: TODAY,
+                    checks: parsed.checks || {},
+                    water: Number(parsed.water) || 0
+                };
+            } else {
+                state = {
+                    date: TODAY,
+                    checks: {},
+                    water: 0
+                };
+            }
+        }
+    } catch (error) {
+        state = {
+            date: TODAY,
+            checks: {},
+            water: 0
         };
-    } catch {
-        return freshData();
+    }
+
+    saveState();
+}
+
+function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+        showToast("Could not save progress in this browser.");
     }
 }
 
-let data = loadData();
+/* ----------------------------------------------------------
+   BUILD ROUTINE SECTIONS
+---------------------------------------------------------- */
 
-function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
+const routineList = document.getElementById("routineList");
 
-const routineContainer = document.getElementById("routines");
-
-function renderRoutines() {
-    routineContainer.innerHTML = "";
+function buildRoutines() {
+    routineList.innerHTML = "";
 
     routines.forEach((routine, index) => {
-        const details = document.createElement("details");
-        details.className = "routine";
+        const card = document.createElement("section");
+        card.className = "routine-card";
+        card.dataset.routine = routine.id;
 
-        const summary = document.createElement("summary");
+        const header = document.createElement("button");
+        header.className = "routine-header";
+        header.type = "button";
+        header.setAttribute("aria-expanded", "false");
 
-        const icon = document.createElement("div");
-        icon.className = "category-icon";
+        const icon = document.createElement("span");
+        icon.className = "routine-icon";
         icon.textContent = routine.icon;
 
-        const info = document.createElement("div");
-        info.className = "category-info";
+        const info = document.createElement("span");
+        info.className = "routine-info";
 
-        const name = document.createElement("div");
-        name.className = "category-name";
+        const name = document.createElement("span");
+        name.className = "routine-name";
         name.textContent = routine.name;
 
-        const meta = document.createElement("div");
-        meta.className = "category-meta";
-        meta.id = "meta-" + index;
+        const meta = document.createElement("span");
+        meta.className = "routine-meta";
+        meta.textContent = routine.tasks.length + " TASKS";
 
-        info.append(name, meta);
+        info.append(name, document.createElement("br"), meta);
 
-        const percent = document.createElement("div");
-        percent.className = "category-percent";
-        percent.id = "percent-" + index;
+        const percent = document.createElement("span");
+        percent.className = "routine-percent";
+        percent.id = "percent-" + routine.id;
         percent.textContent = "0%";
 
-        const chevron = document.createElement("div");
+        const chevron = document.createElement("span");
         chevron.className = "chevron";
         chevron.textContent = "⌄";
 
-        summary.append(icon, info, percent, chevron);
+        header.append(icon, info, percent, chevron);
 
         const progress = document.createElement("div");
-        progress.className = "category-progress";
+        progress.className = "routine-progress";
 
         const progressFill = document.createElement("div");
-        progressFill.id = "bar-" + index;
-        progress.append(progressFill);
+        progressFill.className = "routine-progress-fill";
+        progressFill.id = "bar-" + routine.id;
+        progress.appendChild(progressFill);
 
-        const taskList = document.createElement("div");
-        taskList.className = "task-list";
+        const content = document.createElement("div");
+        content.className = "routine-content";
 
         routine.tasks.forEach((task, taskIndex) => {
             const label = document.createElement("label");
@@ -729,70 +1191,117 @@ function renderRoutines() {
 
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
-            checkbox.checked = !!data.checks[index + "-" + taskIndex];
+
+            const taskKey = routine.id + "-" + taskIndex;
+            checkbox.checked = Boolean(state.checks[taskKey]);
 
             checkbox.addEventListener("change", () => {
-                const key = index + "-" + taskIndex;
-
-                if (checkbox.checked) {
-                    data.checks[key] = true;
-                } else {
-                    delete data.checks[key];
-                }
-
-                saveData();
+                state.checks[taskKey] = checkbox.checked;
+                saveState();
                 updateProgress();
             });
 
             const text = document.createElement("span");
+            text.className = "task-text";
             text.textContent = task;
 
             label.append(checkbox, text);
-            taskList.append(label);
+            content.appendChild(label);
         });
 
-        details.append(summary, progress, taskList);
-        routineContainer.append(details);
+        header.addEventListener("click", () => {
+            const isOpen = card.classList.toggle("open");
+            header.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        card.append(header, progress, content);
+        routineList.appendChild(card);
     });
 
     updateProgress();
 }
 
+/* ----------------------------------------------------------
+   PROGRESS CALCULATIONS
+---------------------------------------------------------- */
+
 function updateProgress() {
     let total = 0;
     let completed = 0;
 
-    routines.forEach((routine, index) => {
-        let categoryDone = 0;
+    routines.forEach(routine => {
+        const count = routine.tasks.length;
+        let routineCompleted = 0;
 
-        routine.tasks.forEach((task, taskIndex) => {
+        routine.tasks.forEach((task, index) => {
             total++;
 
-            if (data.checks[index + "-" + taskIndex]) {
+            const key = routine.id + "-" + index;
+
+            if (state.checks[key]) {
                 completed++;
-                categoryDone++;
+                routineCompleted++;
             }
         });
 
-        const percent = routine.tasks.length
-            ? Math.round(categoryDone / routine.tasks.length * 100)
+        const percent = count
+            ? Math.round((routineCompleted / count) * 100)
             : 0;
 
-        document.getElementById("percent-" + index).textContent = percent + "%";
-        document.getElementById("meta-" + index).textContent =
-            categoryDone + " of " + routine.tasks.length + " tasks completed";
-        document.getElementById("bar-" + index).style.width = percent + "%";
+        const percentElement = document.getElementById("percent-" + routine.id);
+        const barElement = document.getElementById("bar-" + routine.id);
+
+        if (percentElement) {
+            percentElement.textContent = percent + "%";
+        }
+
+        if (barElement) {
+            barElement.style.width = percent + "%";
+        }
     });
 
-    const overall = total ? Math.round(completed / total * 100) : 0;
+    const percent = total
+        ? Math.round((completed / total) * 100)
+        : 0;
 
-    document.getElementById("overallPercent").textContent = overall + "%";
-    document.getElementById("overallBar").style.width = overall + "%";
-    document.getElementById("progressText").textContent =
-        completed + " of " + total + " tasks completed";
+    document.getElementById("overallPercent").textContent = percent + "%";
+    document.getElementById("overallBar").style.width = percent + "%";
     document.getElementById("completedCount").textContent = completed;
     document.getElementById("remainingCount").textContent = total - completed;
+    document.getElementById("totalCount").textContent = total;
 }
+
+/* ----------------------------------------------------------
+   WATER TRACKER
+---------------------------------------------------------- */
+
+function updateWater() {
+    state.water = Math.max(0, Math.min(8, Number(state.water) || 0));
+
+    document.getElementById("waterCount").textContent = state.water;
+    document.getElementById("waterBar").style.width =
+        (state.water / 8 * 100) + "%";
+
+    saveState();
+}
+
+document.getElementById("waterPlus").addEventListener("click", () => {
+    if (state.water < 8) {
+        state.water++;
+        updateWater();
+    } else {
+        showToast("Daily water tracker is complete!");
+    }
+});
+
+document.getElementById("waterMinus").addEventListener("click", () => {
+    state.water--;
+    updateWater();
+});
+
+/* ----------------------------------------------------------
+   CLOCK AND DATE
+---------------------------------------------------------- */
 
 function updateClock() {
     const now = new Date();
@@ -804,158 +1313,202 @@ function updateClock() {
             second: "2-digit"
         });
 
-    document.getElementById("date").textContent =
+    const formattedDate = now.toLocaleDateString([], {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    document.getElementById("dateText").textContent = formattedDate;
+    document.getElementById("heroDate").textContent =
         now.toLocaleDateString([], {
             weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        });
+            day: "numeric",
+            month: "long"
+        }).toUpperCase();
+}
 
-    if (data.date !== localDateKey()) {
-        data = freshData();
-        saveData();
-        renderRoutines();
-        updateWater();
+updateClock();
+setInterval(updateClock, 1000);
+
+/* ----------------------------------------------------------
+   MUSIC PLAYER
+---------------------------------------------------------- */
+
+const music = document.getElementById("backgroundMusic");
+const musicToggle = document.getElementById("musicToggle");
+const musicStatus = document.getElementById("musicStatus");
+const volumeSlider = document.getElementById("volumeSlider");
+const volumeValue = document.getElementById("volumeValue");
+
+music.volume = 0.65;
+
+function updateMusicUI() {
+    if (music.paused) {
+        musicToggle.textContent = "PLAY";
+        musicStatus.textContent = "MUSIC PAUSED";
+    } else {
+        musicToggle.textContent = "PAUSE";
+        musicStatus.textContent = "♪ NOW PLAYING";
     }
 }
 
-function updateWater() {
-    document.getElementById("waterCount").textContent = data.water;
-    document.getElementById("waterBar").style.width =
-        Math.min(data.water / 8 * 100, 100) + "%";
+async function playMusic() {
+    try {
+        await music.play();
+        updateMusicUI();
+    } catch (error) {
+        musicStatus.textContent = "CLICK PLAY TO START MUSIC";
+        musicToggle.textContent = "PLAY";
+    }
 }
 
-document.getElementById("addWater").addEventListener("click", () => {
-    data.water = Math.min(30, data.water + 1);
-    saveData();
-    updateWater();
+musicToggle.addEventListener("click", async () => {
+    if (music.paused) {
+        await playMusic();
+    } else {
+        music.pause();
+        updateMusicUI();
+    }
 });
 
-document.getElementById("removeWater").addEventListener("click", () => {
-    data.water = Math.max(0, data.water - 1);
-    saveData();
-    updateWater();
+volumeSlider.addEventListener("input", () => {
+    const volume = Number(volumeSlider.value);
+    music.volume = volume / 100;
+    volumeValue.textContent = volume + "%";
 });
 
-document.getElementById("resetWater").addEventListener("click", () => {
-    data.water = 0;
-    saveData();
-    updateWater();
+music.addEventListener("play", updateMusicUI);
+music.addEventListener("pause", updateMusicUI);
+
+music.addEventListener("error", () => {
+    musicStatus.textContent = "MUSIC FILE NOT FOUND";
+    musicToggle.textContent = "PLAY";
 });
 
-document.getElementById("resetBtn").addEventListener("click", () => {
-    if (!confirm("Reset all today's completed tasks and water intake?")) return;
-
-    data = freshData();
-    saveData();
-    renderRoutines();
-    updateWater();
+music.addEventListener("ended", () => {
+    updateMusicUI();
 });
+
+/*
+   Browsers may block automatic playback with sound.
+   This attempts autoplay. If the browser blocks it,
+   press PLAY once and the music will start.
+*/
+playMusic();
+
+/* ----------------------------------------------------------
+   EXPORT PROGRESS
+---------------------------------------------------------- */
 
 document.getElementById("exportBtn").addEventListener("click", () => {
     const exportData = {
-        date: data.date,
-        completedTasks: data.checks,
-        waterGlasses: data.water,
-        routines: routines
+        title: "BUILD YOURSELF",
+        date: state.date,
+        water: state.water,
+        completedTasks: Object.keys(state.checks).filter(
+            key => state.checks[key]
+        ),
+        routines: routines.map(routine => ({
+            name: routine.name,
+            tasks: routine.tasks.map((task, index) => ({
+                task: task,
+                completed: Boolean(state.checks[routine.id + "-" + index])
+            }))
+        }))
     };
 
     const blob = new Blob(
         [JSON.stringify(exportData, null, 2)],
-        {type: "application/json"}
+        { type: "application/json" }
     );
 
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const link = document.createElement("a");
 
-    a.href = url;
-    a.download = "build-yourself-progress-" + data.date + ".json";
-    a.click();
+    link.href = url;
+    link.download = "build-yourself-" + state.date + ".json";
+    link.click();
 
     URL.revokeObjectURL(url);
+    showToast("Progress exported successfully.");
 });
 
-// Background ambient music. Starts only after user interaction.
-let audioContext = null;
-let oscillators = [];
-let musicPlaying = false;
-let masterGain = null;
+/* ----------------------------------------------------------
+   RESET DAILY PROGRESS
+---------------------------------------------------------- */
 
-async function startMusic() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+document.getElementById("resetBtn").addEventListener("click", () => {
+    const confirmed = confirm(
+        "Reset all today's completed tasks and water progress?"
+    );
 
-    if (!AudioCtx) {
-        document.getElementById("musicStatus").textContent =
-            "Audio is not supported in this browser.";
-        return;
-    }
+    if (!confirmed) return;
 
-    audioContext = audioContext || new AudioCtx();
-    await audioContext.resume();
+    state = {
+        date: TODAY,
+        checks: {},
+        water: 0
+    };
 
-    masterGain = audioContext.createGain();
-    masterGain.gain.value = 0.035;
-    masterGain.connect(audioContext.destination);
-
-    [110, 164.81, 220].forEach((frequency, i) => {
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        oscillator.type = i === 1 ? "sine" : "triangle";
-        oscillator.frequency.value = frequency;
-        gain.gain.value = i === 0 ? 0.5 : 0.25;
-
-        oscillator.connect(gain);
-        gain.connect(masterGain);
-        oscillator.start();
-
-        oscillators.push(oscillator);
-    });
-
-    musicPlaying = true;
-
-    document.getElementById("musicBtn").textContent =
-        "♫ Pause Background Music";
-
-    document.getElementById("musicStatus").textContent =
-        "Ambient music is playing.";
-}
-
-function stopMusic() {
-    oscillators.forEach(oscillator => {
-        try { oscillator.stop(); } catch {}
-    });
-
-    oscillators = [];
-    musicPlaying = false;
-
-    if (masterGain) {
-        masterGain.disconnect();
-        masterGain = null;
-    }
-
-    document.getElementById("musicBtn").textContent =
-        "♫ Play Background Music";
-
-    document.getElementById("musicStatus").textContent = "Music is off.";
-}
-
-document.getElementById("musicBtn").addEventListener("click", () => {
-    if (musicPlaying) {
-        stopMusic();
-    } else {
-        startMusic().catch(error => {
-            document.getElementById("musicStatus").textContent =
-                "Could not start music. Try again.";
-        });
-    }
+    saveState();
+    buildRoutines();
+    updateWater();
+    updateProgress();
+    showToast("Today's progress has been reset.");
 });
 
-renderRoutines();
+/* ----------------------------------------------------------
+   TOAST MESSAGE
+---------------------------------------------------------- */
+
+let toastTimeout;
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2300);
+}
+
+/* ----------------------------------------------------------
+   INITIALIZE
+---------------------------------------------------------- */
+
+loadState();
+buildRoutines();
 updateWater();
-updateClock();
-setInterval(updateClock, 1000);
+updateProgress();
+
 </script>
 </body>
 </html>
+'@
+
+# ------------------------------------------------------------
+# SAVE WEBSITE
+# ------------------------------------------------------------
+
+Set-Content -Path $htmlPath -Value $html -Encoding UTF8
+
+Write-Host ""
+Write-Host "============================================" -ForegroundColor Magenta
+Write-Host "       BUILD YOURSELF CREATED SUCCESSFULLY" -ForegroundColor Magenta
+Write-Host "============================================" -ForegroundColor Magenta
+Write-Host ""
+Write-Host "Website: $htmlPath" -ForegroundColor Green
+Write-Host "Music:   $musicPath" -ForegroundColor Green
+Write-Host ""
+Write-Host "Upload BOTH files to the same folder in GitHub:" -ForegroundColor Cyan
+Write-Host "  1. glowup.html" -ForegroundColor White
+Write-Host "  2. shinigami_phonk.wav" -ForegroundColor White
+Write-Host ""
+Write-Host "Opening your website..." -ForegroundColor Yellow
+
+Start-Process $htmlPath
