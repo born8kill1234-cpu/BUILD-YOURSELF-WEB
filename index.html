@@ -558,7 +558,10 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
  <section class="page-section" id="homeDailyProgress"><div class="row"><h2>Daily Progress</h2><strong id="progressNumber">0%</strong></div><div class="progress"><span id="dailyProgress" style="width:0%"></span></div><p class="muted" id="taskCount">0 completed</p></section>
 
  <section class="stopwatch-card" data-stopwatch="daily"><div class="stopwatch-heading"><div><span class="stopwatch-kicker">FOCUS TIMER</span><h2>Stopwatch</h2><p class="muted">Time a study session, routine, break, or any task.</p></div><span class="stopwatch-symbol">◷</span></div><div class="stopwatch-display" data-stopwatch-display>00:00:00.0</div><div class="stopwatch-controls"><button type="button" data-stopwatch-start class="primary">Start</button><button type="button" data-stopwatch-lap disabled>Lap</button><button type="button" data-stopwatch-reset>Reset</button></div><ol class="stopwatch-laps" data-stopwatch-laps aria-live="polite"></ol></section>
- <h2 class="section-title">DAILY ROUTINES</h2>
+ <div class="routine-heading-row">
+  <h2 class="section-title">DAILY ROUTINES</h2>
+  <button class="routine-schedule-gear" type="button" onclick="openRoutineScheduleEditor()" aria-label="Edit daily routine schedule" title="Edit daily routine schedule">⚙</button>
+ </div>
  <div id="routineSections"></div>
 
  <h2 class="section-title">ALARMS & REMINDERS</h2>
@@ -1260,8 +1263,6 @@ function renderRoutines(){
       <span class="task-name">${escapeHTML(item.name)}</span>
      </label>
      <div class="task-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <label class="routine-time-label" style="font-size:11px;color:var(--muted)">Time <input class="routine-time" type="time" value="${escapeHTML(item.scheduleTime||defaultRoutineTime(section,item.name))}" aria-label="Time for ${escapeHTML(item.name)}" style="width:112px;min-width:100px;padding:6px"></label>
-      <button class="restore-routine-time" type="button" ${item.scheduleTime&&item.scheduleTime!==defaultRoutineTime(section,item.name)?'':'hidden'}>Restore Default</button>
       <button class="remove danger">Remove today</button>
      </div>
     </div>`;
@@ -1282,11 +1283,6 @@ function renderRoutines(){
     saveCloud();
     render();
    };
-   const timeInput=task.querySelector('.routine-time');
-   const restoreTime=task.querySelector('.restore-routine-time');
-   timeInput.addEventListener('change',e=>{item.scheduleTime=e.target.value||defaultRoutineTime(section,item.name);restoreTime.hidden=item.scheduleTime===defaultRoutineTime(section,item.name);saveLocal();saveCloud();});
-   restoreTime.addEventListener('click',()=>{item.scheduleTime=defaultRoutineTime(section,item.name);timeInput.value=item.scheduleTime;restoreTime.hidden=true;saveLocal();saveCloud();});
-
    panel.appendChild(task);
   });
 
@@ -2748,7 +2744,51 @@ initAlarmSystem();
  const sectionDefaults={'MORNING ROUTINE':'06:30','MORNING SHOWER':'07:10','BODY GLOW-UP':'07:40','BREAKFAST AND NUTRITION':'08:00','STUDY ROUTINE':'09:00','FITNESS AND MOVEMENT':'17:00','EVENING ROUTINE':'20:00','PERSONAL HABITS':'19:00','SLEEP ROUTINE':'21:45'};
  window.defaultRoutineTime=function(section,name){return defaults[name]||sectionDefaults[section]||'09:00';};
  (function ensureTimes(){Object.entries(data.activities||{}).forEach(([section,items])=>(items||[]).forEach(item=>{if(!/^\d{2}:\d{2}$/.test(item.scheduleTime||''))item.scheduleTime=defaultRoutineTime(section,item.name);}));})();
- const style=document.createElement('style');style.textContent='#routineSections .routine-time{color:var(--text);background:rgba(255,255,255,.06);border:1px solid rgba(160,160,210,.28);border-radius:8px}#routineSections .restore-routine-time{font-size:11px;padding:6px 8px}';document.head.appendChild(style);
+ const style=document.createElement('style');style.textContent=`
+ .routine-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+ .routine-heading-row .section-title{margin:0;flex:1}
+ .routine-schedule-gear{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:21px;color:var(--lavender);border:1px solid rgba(201,162,240,.42);background:linear-gradient(145deg,rgba(165,107,203,.2),rgba(33,22,43,.95))}
+ .routine-schedule-gear:hover{transform:rotate(25deg);box-shadow:0 0 18px rgba(165,107,203,.28)}
+ .routine-schedule-overlay{position:fixed;inset:0;z-index:10050;background:rgba(5,3,10,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
+ .routine-schedule-dialog{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+ .routine-schedule-group{padding:14px 0;border-top:1px solid rgba(201,162,240,.14)}
+ .routine-schedule-group h3{font-size:14px;letter-spacing:.06em;margin:0 0 10px;color:var(--lavender)}
+ .routine-schedule-item{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:10px;align-items:center;padding:8px 0}
+ .routine-schedule-item label{color:var(--text);font-size:13px}
+ .routine-schedule-item input{padding:8px;min-width:0;color:var(--text);background:var(--bg2)}
+ .routine-schedule-item .restore-routine-time{font-size:11px;padding:7px 9px;white-space:nowrap}
+ .routine-schedule-item .restore-routine-time[hidden]{display:none}
+ @media(max-width:560px){.routine-schedule-dialog{padding:15px}.routine-schedule-item{grid-template-columns:minmax(0,1fr) 112px}.routine-schedule-item .restore-routine-time{grid-column:2;justify-self:start}}
+ `;document.head.appendChild(style);
+ window.openRoutineScheduleEditor=function(){
+  let overlay=document.getElementById('routineScheduleEditor');
+  if(!overlay){
+   overlay=document.createElement('div');overlay.id='routineScheduleEditor';overlay.className='routine-schedule-overlay';overlay.setAttribute('role','presentation');
+   overlay.innerHTML=`<section class="routine-schedule-dialog" role="dialog" aria-modal="true" aria-labelledby="routineScheduleTitle"><div class="row" style="align-items:center;gap:12px"><div><h2 id="routineScheduleTitle" style="margin:0">Daily Routine Schedule</h2><p class="muted" style="margin:5px 0 0">Edit each routine time here. Changes save automatically.</p></div><button type="button" aria-label="Close schedule editor" data-close-routine-schedule>✕</button></div><div id="routineScheduleEditorList" style="margin-top:14px"></div></section>`;
+   document.body.appendChild(overlay);
+   overlay.addEventListener('click',e=>{if(e.target===overlay)window.closeRoutineScheduleEditor();});
+   overlay.querySelector('[data-close-routine-schedule]').addEventListener('click',window.closeRoutineScheduleEditor);
+  }
+  const list=overlay.querySelector('#routineScheduleEditorList');list.innerHTML='';
+  Object.entries(data.activities||{}).forEach(([section,items])=>{
+   const group=document.createElement('div');group.className='routine-schedule-group';
+   const heading=document.createElement('h3');heading.textContent=section;group.appendChild(heading);
+   (items||[]).forEach(item=>{
+    const row=document.createElement('div');row.className='routine-schedule-item';
+    const label=document.createElement('label');label.textContent=item.name;
+    const input=document.createElement('input');input.type='time';input.value=item.scheduleTime||defaultRoutineTime(section,item.name);input.setAttribute('aria-label','Scheduled time for '+item.name);
+    const restore=document.createElement('button');restore.type='button';restore.className='restore-routine-time';restore.textContent='Restore Default';
+    const isDefault=()=>input.value===defaultRoutineTime(section,item.name);restore.hidden=isDefault();
+    input.addEventListener('change',()=>{item.scheduleTime=input.value||defaultRoutineTime(section,item.name);input.value=item.scheduleTime;restore.hidden=isDefault();saveLocal();saveCloud();});
+    restore.addEventListener('click',()=>{item.scheduleTime=defaultRoutineTime(section,item.name);input.value=item.scheduleTime;restore.hidden=true;saveLocal();saveCloud();});
+    row.append(label,input,restore);group.appendChild(row);
+   });
+   list.appendChild(group);
+  });
+  overlay.style.display='flex';document.body.style.overflow='hidden';
+ };
+ window.closeRoutineScheduleEditor=function(){const overlay=document.getElementById('routineScheduleEditor');if(overlay)overlay.style.display='none';document.body.style.overflow='';};
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeRoutineScheduleEditor();});
 })();
 
 /* STOPWATCHES: daily routines, step counter, and gym workout */
