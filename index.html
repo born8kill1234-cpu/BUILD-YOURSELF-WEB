@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -507,6 +507,17 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 .alarm-ringing-box{width:min(460px,100%);padding:32px;text-align:center;border:1px solid rgba(201,162,240,.65);border-radius:26px;background:radial-gradient(circle at 50% 0%,rgba(142,93,204,.28),transparent 48%),linear-gradient(150deg,#211631,#100d1b);box-shadow:0 24px 100px rgba(0,0,0,.65),0 0 55px rgba(165,107,203,.28);animation:alarmCardIn .28s ease-out}.alarm-ringing-box h2{font-size:clamp(25px,5vw,34px);margin:12px 0 8px}.alarm-ringing-box p{line-height:1.55}.alarm-ringing-box .alarm-live-label{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(201,162,240,.35);border-radius:999px;color:#e5d2ff;background:rgba(150,105,210,.12);font-size:11px;letter-spacing:1.4px;font-weight:800}.alarm-ringing-box .alarm-clock-icon{font-size:44px;filter:drop-shadow(0 0 18px rgba(194,148,255,.65));animation:alarmPulse 1.5s ease-in-out infinite}@keyframes alarmCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes alarmPulse{50%{transform:scale(1.09)}}
 @media(max-width:520px){.alarm-form-grid{grid-template-columns:1fr}.alarm-item{align-items:flex-start;flex-direction:column}.alarm-actions{width:100%}}
 
+
+.global-announcement{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(201,162,240,.48);border-left:4px solid var(--pink);border-radius:14px;background:linear-gradient(110deg,rgba(165,107,203,.19),rgba(16,11,25,.96));box-shadow:var(--glow)}
+.global-announcement .announcement-kicker{font-size:10px;letter-spacing:1.7px;font-weight:900;color:var(--pink);margin-bottom:6px}
+.global-announcement h3{margin:0 0 6px;font-size:17px}.global-announcement p{margin:0;color:var(--text);line-height:1.55;white-space:pre-wrap}
+.community-events-home{margin:0 0 18px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.community-event-row{padding:12px 0;border-top:1px solid rgba(201,162,240,.14)}.community-event-row:first-child{border-top:0}.community-event-row strong{display:block}.community-event-row small{display:block;margin-top:4px}
+.admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.admin-tabs button.active{border-color:var(--lavender);background:rgba(165,107,203,.22);box-shadow:var(--glow)}
+.admin-view{display:none}.admin-view.active{display:block}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}.admin-stat{padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--card)}.admin-stat strong{display:block;font-size:24px;color:var(--lavender)}
+.admin-form{display:grid;gap:9px;padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.02);margin:12px 0}.admin-form .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.admin-item{padding:13px;border:1px solid var(--border);border-radius:12px;margin:9px 0;background:rgba(255,255,255,.025)}.admin-item p{margin:6px 0}.admin-item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.admin-item-actions button{font-size:12px;padding:8px 10px}.status-pill{display:inline-block;padding:4px 8px;border:1px solid var(--border);border-radius:999px;font-size:11px;color:var(--muted)}.status-pill.restricted{border-color:rgba(255,145,168,.6);color:var(--pink)}.status-pill.published{border-color:rgba(131,191,255,.55);color:var(--blue)}
+@media(max-width:600px){.admin-form .two{grid-template-columns:1fr}.admin-tabs button{flex:1 1 42%}.global-announcement{padding:13px}}
+
 </style>
 </head>
 
@@ -523,6 +534,8 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 </header>
 
 <main id="homePage">
+ <section id="globalAnnouncement" class="global-announcement hidden" aria-live="polite"></section>
+ <section id="communityEventsHome" class="community-events-home hidden"><div class="row"><h2>COMMUNITY EVENTS</h2><span class="tag">UPCOMING</span></div><div id="communityEventsList"></div></section>
  <section class="hero">
   <div class="home-brand-title">BUILD YOURSELF</div>
   <div class="row">
@@ -558,10 +571,7 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
  <section class="page-section" id="homeDailyProgress"><div class="row"><h2>Daily Progress</h2><strong id="progressNumber">0%</strong></div><div class="progress"><span id="dailyProgress" style="width:0%"></span></div><p class="muted" id="taskCount">0 completed</p></section>
 
  <section class="stopwatch-card" data-stopwatch="daily"><div class="stopwatch-heading"><div><span class="stopwatch-kicker">FOCUS TIMER</span><h2>Stopwatch</h2><p class="muted">Time a study session, routine, break, or any task.</p></div><span class="stopwatch-symbol">◷</span></div><div class="stopwatch-display" data-stopwatch-display>00:00:00.0</div><div class="stopwatch-controls"><button type="button" data-stopwatch-start class="primary">Start</button><button type="button" data-stopwatch-lap disabled>Lap</button><button type="button" data-stopwatch-reset>Reset</button></div><ol class="stopwatch-laps" data-stopwatch-laps aria-live="polite"></ol></section>
- <div class="routine-heading-row">
-  <h2 class="section-title">DAILY ROUTINES</h2>
-  <button class="routine-schedule-gear" type="button" onclick="openRoutineScheduleEditor()" aria-label="Edit daily routine schedule" title="Edit daily routine schedule">⚙</button>
- </div>
+ <h2 class="section-title">DAILY ROUTINES</h2>
  <div id="routineSections"></div>
 
  <h2 class="section-title">ALARMS & REMINDERS</h2>
@@ -640,7 +650,7 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 <!-- FULL-PAGE SETTINGS -->
 <section class="app-page hidden" id="settingsPage">
  <div class="page-topbar">
-  
+  <button class="page-back" onclick="goHome()">← Back to Home</button>
   <span class="tag">CONTROL CENTER</span>
  </div>
  <div class="page-hero">
@@ -656,7 +666,7 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 
 <!-- FULL-PAGE GYM -->
 <section class="app-page hidden" id="gymPage">
- <div class="page-topbar"></div>
+ <div class="page-topbar"><button class="page-back" onclick="goHome()">← Back to Home</button><button onclick="goHome()">Home</button></div>
  <div class="page-hero">
   <div class="page-kicker">BUILD YOURSELF / FITNESS SPACE</div>
   <h1 id="gymWelcome">WELCOME TO THE GYM</h1>
@@ -670,7 +680,7 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 
 <!-- FULL-PAGE SKINCARE & PERSONAL CARE -->
 <section class="app-page hidden" id="skincarePage">
- <div class="page-topbar"></div>
+ <div class="page-topbar"><button class="page-back" onclick="goHome()">← Back to Home</button><button onclick="goHome()">Home</button></div>
  <div class="page-hero">
   <div class="page-kicker">BUILD YOURSELF / PERSONAL CARE SPACE</div>
   <h1>Skincare & Personal Care</h1>
@@ -697,14 +707,14 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 
 <!-- FULL-PAGE SETTINGS DETAIL -->
 <section class="app-page hidden" id="settingsDetailPage">
- <div class="page-topbar"></div>
+ <div class="page-topbar"><button class="page-back" onclick="goHome()">← Back to Home</button><button onclick="goHome()">Home</button></div>
  <div class="page-hero"><div class="page-kicker">BUILD YOURSELF / PREFERENCES</div><h1 id="settingsDetailTitle">Settings</h1><p id="settingsDetailDescription">Manage this part of your experience.</p></div>
  <div class="page-content page-section" id="settingsTool"></div>
 </section>
 
 <!-- PERSONAL PROFILE / PERSONAL STATS -->
 <section class="app-page hidden" id="profilePage">
- <div class="page-topbar"><span class="tag">MY PERSONAL SPACE</span></div>
+ <div class="page-topbar"><button class="page-back" onclick="goHome()">← Back to Home</button><span class="tag">MY PERSONAL SPACE</span></div>
  <div class="profile-cover" id="ownProfileCover" data-theme="purple">
   <div class="profile-hero" style="background:transparent;border:0;padding:0">
    <img id="ownProfileAvatar" class="profile-avatar" alt="My avatar" src="" style="display:none">
@@ -722,7 +732,7 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
 
 <!-- FULL-PAGE REWARDS -->
 <section class="app-page hidden" id="rewardsPage">
- <div class="page-topbar"></div>
+ <div class="page-topbar"><button class="page-back" onclick="goHome()">← Back to Home</button></div>
  <div class="page-hero"><div class="page-kicker">BUILD YOURSELF / MILESTONES</div><h1>Rewards & Achievements</h1><p>Track the milestones you've reached, the themes you've unlocked, and the ranks ahead. Keep building progress one step at a time.</p></div>
  <div class="page-grid">
   <div class="page-section"><h2>Current Rank</h2><div class="rank-title" id="rewardCurrentRank">ROOKIE</div><div class="stat" id="rewardTotalExp">0 EXP</div><div class="progress"><span id="rewardProgress" style="width:0%"></span></div><p class="muted" id="rewardNextRank">Your next milestone is ahead.</p></div>
@@ -1006,11 +1016,19 @@ updateClock();
 
 async function oauth(provider){
  if(!db)return showAuthMessage("Supabase is not configured.");
- const {error}=await db.auth.signInWithOAuth({
-  provider,
-  options:{redirectTo:location.href}
- });
- if(error)showAuthMessage(error.message);
+ try{
+  showAuthMessage("Connecting to "+(provider==="google"?"Google":"provider")+"…");
+  // Resolve to the GitHub Pages app root, not a URL containing an old OAuth hash.
+  const redirectTo=new URL("./",location.href).href;
+  const {error}=await db.auth.signInWithOAuth({
+   provider,
+   options:{redirectTo}
+  });
+  if(error)showAuthMessage("Sign-in failed: "+error.message);
+ }catch(error){
+  console.error("OAuth sign-in failed:",error);
+  showAuthMessage("Could not start sign-in. "+(error?.message||"Please try again."));
+ }
 }
 
 function showAuthMessage(message){
@@ -1038,7 +1056,7 @@ async function emailAuth(mode){
 
  session=result.data.session;
  isGuest=false;
- await afterLogin();
+ await handleAuthenticatedSession(session);
 }
 
 async function guestLogin(){
@@ -1054,9 +1072,60 @@ async function afterLogin(){
  try{localStorage.removeItem(GUEST_SESSION_KEY);}catch(e){}
  document.getElementById("authModal").classList.add("hidden");
  if(!session)return;
+ // Check restrictions before loading or displaying account data.
+ try{
+  const access=await db.rpc("buildyourself_my_account_status");
+  const status=Array.isArray(access.data)?access.data[0]:null;
+  if(!access.error&&status?.is_banned){
+   const reason=status.reason||"No reason supplied.";
+   const expiry=status.restriction_type==="temporary"&&status.expires_at?" This restriction is scheduled to expire on "+new Date(status.expires_at).toLocaleString()+".":" This restriction is permanent.";
+   await db.auth.signOut();session=null;isGuest=false;
+   document.getElementById("authModal").classList.remove("hidden");
+   showAuthMessage("This account is restricted. Reason: "+reason+expiry);return;
+  }
+ }catch(accessError){console.warn("Account status check unavailable:",accessError);}
  await loadCloud();
  if(!data.profile.complete)showProfile();
  else initializeApp();
+}
+
+// Coordinate OAuth callbacks, restored sessions, and email sign-ins. Supabase may
+// finish reading the OAuth tokens from the URL after the first getSession() call.
+let authHandlingPromise=null;
+let authHandledUserId=null;
+async function handleAuthenticatedSession(nextSession){
+ if(!nextSession?.user?.id)return;
+ const userId=nextSession.user.id;
+ if(authHandledUserId===userId)return;
+ if(authHandlingPromise)return authHandlingPromise;
+ authHandlingPromise=(async()=>{
+  session=nextSession;
+  isGuest=false;
+  try{
+   await afterLogin();
+   authHandledUserId=userId;
+  }catch(error){
+   console.error("Account initialization failed:",error);
+   showAuthMessage("You signed in, but your account could not finish loading. Refresh the page and try again.");
+   document.getElementById("authModal")?.classList.remove("hidden");
+  }finally{
+   authHandlingPromise=null;
+  }
+ })();
+ return authHandlingPromise;
+}
+
+// Listen for the OAuth redirect/session restoration before startup checks run.
+if(db){
+ db.auth.onAuthStateChange((event,nextSession)=>{
+  if(nextSession&&(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED")){
+   // Defer Supabase calls outside the auth callback to avoid locking its auth client.
+   setTimeout(()=>handleAuthenticatedSession(nextSession),0);
+  }else if(event==="SIGNED_OUT"){
+   session=null;
+   authHandledUserId=null;
+  }
+ });
 }
 
 async function loadCloud(){
@@ -1262,7 +1331,7 @@ function renderRoutines(){
       <input class="check" type="checkbox" ${item.done?"checked":""}>
       <span class="task-name">${escapeHTML(item.name)}</span>
      </label>
-     <div class="task-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+     <div class="task-actions">
       <button class="remove danger">Remove today</button>
      </div>
     </div>`;
@@ -1283,6 +1352,7 @@ function renderRoutines(){
     saveCloud();
     render();
    };
+
    panel.appendChild(task);
   });
 
@@ -1779,6 +1849,8 @@ function initializeApp(){
  resetDaily();
  render();
  loadLeaderboard();
+ loadPublicAnnouncement();
+ loadPublicCommunityEvents();
 }
 
 async function start(){
@@ -1786,13 +1858,14 @@ async function start(){
  if(data.questDate!==todayKey())resetDaily();
 
  if(db){
-  const {data:auth,error}=await db.auth.getSession();
-  if(!error&&auth.session){
-   session=auth.session;
-   isGuest=false;
-   await afterLogin();
-   return;
-  }
+  try{
+   const {data:auth,error}=await db.auth.getSession();
+   if(!error&&auth.session){
+    await handleAuthenticatedSession(auth.session);
+    return;
+   }
+   if(error)console.warn("Session restore check failed:",error);
+  }catch(error){console.warn("Session restore check failed:",error);}
  }
  // Guest choice is remembered on this device so the welcome/account screen
  // does not interrupt the user on every visit. Log Out clears this preference.
@@ -1855,22 +1928,22 @@ function safeImageUrl(value){if(typeof value!=="string")return "";if(/^data:imag
 function bindAvatarUpload(){
  const picker=document.getElementById("flexAvatarFile");if(!picker||picker.dataset.bound)return;picker.dataset.bound="1";
  picker.addEventListener("change",async()=>{const file=picker.files&&picker.files[0];if(!file)return;
-  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){alert("Please choose a JPG, PNG, WebP or GIF image.");picker.value="";if(saveButton)saveButton.disabled=false;return;}
-  if(file.size>8*1024*1024){alert("That image is larger than 8 MB. Please choose a smaller picture.");picker.value="";if(saveButton)saveButton.disabled=false;return;}
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){alert("Please choose a JPG, PNG, WebP or GIF image.");picker.value="";return;}
+  if(file.size>8*1024*1024){alert("That image is larger than 8 MB. Please choose a smaller picture.");picker.value="";return;}
   try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
    const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=dataUrl;});
    const canvas=document.createElement("canvas"),max=512,scale=Math.min(1,max/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-   const compressed=canvas.toDataURL("image/jpeg",0.82);const hidden=document.getElementById("flexAvatar");if(hidden)hidden.value=compressed;updateAvatarPreview(compressed);
-  }catch(e){alert("Couldn't load that picture. Please try another image.");}finally{if(saveButton)saveButton.disabled=false;}
+   const compressed=canvas.toDataURL("image/jpeg",0.82);document.getElementById("flexAvatar").value=compressed;updateAvatarPreview(compressed);
+  }catch(e){alert("Couldn't load that picture. Please try another image.");}
  });
-
+ const urlInput=document.getElementById("flexAvatar");if(urlInput&&!urlInput.dataset.previewBound){urlInput.dataset.previewBound="1";urlInput.addEventListener("input",()=>updateAvatarPreview(safeImageUrl(urlInput.value.trim())));}
 }
-function updateAvatarPreview(src){const img=document.getElementById("flexAvatarPreview"),fallback=document.getElementById("flexAvatarPreviewFallback");if(!img||!fallback)return;img.onload=()=>{img.style.display="block";fallback.style.display="none";};img.onerror=()=>{img.removeAttribute("src");img.style.display="none";fallback.style.display="grid";};if(src){img.style.display="block";img.src=src;}else{img.removeAttribute("src");img.style.display="none";fallback.style.display="grid";}}
+function updateAvatarPreview(src){const img=document.getElementById("flexAvatarPreview"),fallback=document.getElementById("flexAvatarPreviewFallback");if(!img||!fallback)return;if(src){img.src=src;img.style.display="block";fallback.style.display="none";}else{img.removeAttribute("src");img.style.display="none";fallback.style.display="grid";}}
 
 function ensureProfileModal(){
  if(document.getElementById("profileFlexModal"))return;
  const modal=document.createElement("div");modal.id="profileFlexModal";modal.className="modal hidden";
- modal.innerHTML=`<div class="modal-content profile-modal-card"><div class="row"><h2>EDIT YOUR PROFILE</h2><button type="button" id="closeProfileFlex">✕</button></div><label>Display name</label><input id="flexDisplayName" maxlength="40" placeholder="Display name"><label>Nickname</label><input id="flexNickname" maxlength="30" placeholder="Nickname"><label>Bio</label><textarea id="flexBio" maxlength="240" rows="3" placeholder="Write a short bio..."></textarea><label>Profile avatar</label><div class="avatar-upload-row"><img id="flexAvatarPreview" class="profile-avatar" alt="Avatar preview" style="display:none"><div id="flexAvatarPreviewFallback" class="profile-avatar">✦</div><div class="avatar-upload-controls"><input id="flexAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">Choose a picture from your device. JPG, PNG or WebP; maximum 8 MB.</small><input id="flexAvatar" type="hidden"></div></div><label>Showcase unlocked achievements (choose up to 5)</label><div id="flexAchievementChoices" class="profile-badges"></div><label>Display title</label><select id="flexTitle"><option value="">No title displayed</option></select><button class="primary" id="saveProfileFlex">Save Profile</button><p class="muted" id="flexSaveMessage"></p></div>`;
+ modal.innerHTML=`<div class="modal-content profile-modal-card"><div class="row"><h2>EDIT YOUR PROFILE</h2><button type="button" id="closeProfileFlex">✕</button></div><label>Display name</label><input id="flexDisplayName" maxlength="40" placeholder="Display name"><label>Nickname</label><input id="flexNickname" maxlength="30" placeholder="Nickname"><label>Bio</label><textarea id="flexBio" maxlength="240" rows="3" placeholder="Write a short bio..."></textarea><label>Profile avatar</label><div class="avatar-upload-row"><img id="flexAvatarPreview" class="profile-avatar" alt="Avatar preview" style="display:none"><div id="flexAvatarPreviewFallback" class="profile-avatar">✦</div><div class="avatar-upload-controls"><input id="flexAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">Choose a picture from your device. JPG, PNG or WebP; maximum 8 MB.</small><label for="flexAvatar">Or paste an image URL</label><input id="flexAvatar" maxlength="500" placeholder="https://..."></div></div><label>Profile theme</label><select id="flexTheme"><option value="purple">Midnight Purple</option><option value="blue">Electric Blue</option><option value="pink">Neon Pink</option><option value="green">Emerald Glow</option></select><label>Showcase unlocked achievements (choose up to 5)</label><div id="flexAchievementChoices" class="profile-badges"></div><label>Display title</label><select id="flexTitle"><option value="">No title displayed</option></select><button class="primary" id="saveProfileFlex">Save Profile</button><p class="muted" id="flexSaveMessage"></p></div>`;
  document.body.appendChild(modal);
  document.getElementById("closeProfileFlex").onclick=()=>modal.classList.add("hidden");
  document.getElementById("saveProfileFlex").onclick=saveProfileFlex;
@@ -2041,21 +2114,75 @@ async function syncAchievements(){
  }catch(error){console.error("Achievement synchronization failed:",error);}
  finally{achievementSyncRunning=false;}
 }
-// Admin panel data and actions are all performed through SECURITY DEFINER RPCs that verify auth.uid().
+// Community admin dashboard. Every privileged mutation is validated by Supabase RPCs.
+function adminMessage(message,isError=false){const el=document.getElementById("adminMessage");if(el){el.textContent=message;el.style.color=isError?"var(--pink)":"var(--blue)";}}
+function adminSwitchTab(tab){document.querySelectorAll("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===tab));document.querySelectorAll("[data-admin-view]").forEach(v=>v.classList.toggle("active",v.dataset.adminView===tab));}
+async function loadPublicAnnouncement(){
+ if(!db)return;const root=document.getElementById("globalAnnouncement");if(!root)return;
+ const {data,error}=await db.rpc("get_public_buildyourself_announcement");if(error){console.warn("Announcement load:",error.message);return;}
+ const a=Array.isArray(data)?data[0]:null;if(!a){root.classList.add("hidden");root.innerHTML="";return;}
+ root.innerHTML=`<div class="announcement-kicker">✦ COMMUNITY ANNOUNCEMENT</div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.message)}</p>`;root.classList.remove("hidden");
+}
+async function loadPublicCommunityEvents(){
+ if(!db)return;const section=document.getElementById("communityEventsHome"),root=document.getElementById("communityEventsList");if(!section||!root)return;
+ const {data,error}=await db.rpc("get_public_buildyourself_events");if(error){console.warn("Events load:",error.message);return;}
+ if(!data?.length){section.classList.add("hidden");root.innerHTML="";return;}
+ root.innerHTML=data.map(e=>`<div class="community-event-row"><strong>${escapeHTML(e.title)}</strong><div>${escapeHTML(e.description||"")}</div><small>${new Date(e.starts_at).toLocaleString()}</small></div>`).join("");section.classList.remove("hidden");
+}
+async function adminRefreshUsers(){
+ const list=document.getElementById("adminUsers");if(!list)return;list.innerHTML='<p class="muted">Loading accounts…</p>';
+ const [userResult,banResult]=await Promise.all([db.rpc("admin_list_buildyourself_users"),db.rpc("admin_list_buildyourself_restrictions")]);
+ if(userResult.error){list.innerHTML=`<div class="notice">${escapeHTML(userResult.error.message)}</div>`;return;}
+ if(banResult.error){list.innerHTML=`<div class="notice">Could not load restrictions: ${escapeHTML(banResult.error.message)}</div>`;return;}
+ const bans=new Map((banResult.data||[]).map(b=>[b.user_id,b]));const users=userResult.data||[];
+ const stats=document.getElementById("adminUserCount");if(stats)stats.textContent=users.length;
+ list.innerHTML=users.map(u=>{const b=bans.get(u.user_id),name=u.profile?.displayName||u.nickname||u.username||"Player";return `<article class="admin-item"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${escapeHTML(name)}</strong><span class="status-pill ${b?'restricted':''}">${b?(b.restriction_type==='permanent'?'PERMANENTLY BANNED':'TEMPORARILY BANNED'):'ACTIVE'}</span></div><p class="muted">@${escapeHTML(u.username||'')} · ${escapeHTML(u.user_id)}</p><p>${Number(u.exp)||0} EXP · ${Number(u.profile?.workoutSessions)||0} workouts · ${Number(u.profile?.studySessions)||0} study sessions · ${(u.profile?.earnedAchievements||[]).length} achievements</p><div class="admin-item-actions"><input data-exp-user="${u.user_id}" type="number" min="0" max="10000000" value="${Number(u.exp)||0}" style="max-width:130px"><button data-save-exp="${u.user_id}">Save EXP</button>${b?`<button class="primary" data-unban="${u.user_id}">Unban</button>`:`<button data-ban="${u.user_id}">Ban / Restrict</button>`}</div>${b?`<small>Reason: ${escapeHTML(b.reason||'Not specified')} · ${b.expires_at?'Expires '+new Date(b.expires_at).toLocaleString():'No expiry'}</small>`:''}</article>`;}).join("")||'<p class="muted">No registered accounts yet.</p>';
+ list.querySelectorAll('[data-save-exp]').forEach(btn=>btn.onclick=async()=>{const uid=btn.dataset.saveExp,value=Math.floor(Number(list.querySelector(`[data-exp-user="${uid}"]`).value));if(!Number.isFinite(value)||value<0||value>10000000)return adminMessage("Enter EXP from 0 to 10,000,000.",true);btn.disabled=true;const {error}=await db.rpc("admin_adjust_buildyourself_exp",{p_user_id:uid,p_new_exp:value});btn.disabled=false;if(error)return adminMessage(error.message,true);adminMessage("EXP updated.");adminRefreshUsers();});
+ list.querySelectorAll('[data-ban]').forEach(btn=>btn.onclick=async()=>{const uid=btn.dataset.ban;const type=prompt("Restriction type: type TEMPORARY or PERMANENT","TEMPORARY");if(type===null)return;const normalized=type.trim().toLowerCase();if(!['temporary','permanent'].includes(normalized))return adminMessage("Choose TEMPORARY or PERMANENT.",true);let hours=null;if(normalized==='temporary'){hours=Number(prompt("Duration in hours (1–8760):","24"));if(!Number.isInteger(hours)||hours<1||hours>8760)return adminMessage("Enter a duration from 1 to 8760 hours.",true);}const reason=prompt("Reason for restriction:","Community guidelines violation");if(reason===null)return;btn.disabled=true;const {error}=await db.rpc("admin_set_buildyourself_ban",{p_user_id:uid,p_restriction_type:normalized,p_reason:reason,p_duration_hours:hours});btn.disabled=false;if(error)return adminMessage(error.message,true);adminMessage("Account restriction applied.");adminRefreshUsers();});
+ list.querySelectorAll('[data-unban]').forEach(btn=>btn.onclick=async()=>{if(!confirm("Remove this account restriction?"))return;btn.disabled=true;const {error}=await db.rpc("admin_unban_buildyourself_user",{p_user_id:btn.dataset.unban});btn.disabled=false;if(error)return adminMessage(error.message,true);adminMessage("Account restriction removed.");adminRefreshUsers();});
+}
+async function adminRefreshEvents(){
+ const root=document.getElementById("adminEventsList");if(!root)return;root.innerHTML='<p class="muted">Loading events…</p>';
+ const {data,error}=await db.rpc("admin_list_buildyourself_events");if(error){root.innerHTML=`<div class="notice">${escapeHTML(error.message)}</div>`;return;}
+ root.innerHTML=(data||[]).map(e=>`<article class="admin-item"><div class="row" style="justify-content:space-between"><strong>${escapeHTML(e.title)}</strong><span class="status-pill ${e.is_published?'published':''}">${e.is_published?'PUBLISHED':'DRAFT'}</span></div><p>${escapeHTML(e.description||'')}</p><small>${new Date(e.starts_at).toLocaleString()}${e.ends_at?' – '+new Date(e.ends_at).toLocaleString():''}</small><div class="admin-item-actions"><button data-edit-event="${e.id}">Edit</button><button data-toggle-event="${e.id}" data-published="${e.is_published}">${e.is_published?'Unpublish':'Publish'}</button><button data-delete-event="${e.id}">Delete</button></div></article>`).join("")||'<p class="muted">No events created yet.</p>';
+ root.querySelectorAll('[data-edit-event]').forEach(btn=>btn.onclick=()=>adminEditEvent((data||[]).find(e=>String(e.id)===btn.dataset.editEvent)));
+ root.querySelectorAll('[data-toggle-event]').forEach(btn=>btn.onclick=async()=>{const e=(data||[]).find(x=>String(x.id)===btn.dataset.toggleEvent);if(!e)return;const {error}=await db.rpc("admin_upsert_buildyourself_event",{p_event_id:e.id,p_title:e.title,p_description:e.description,p_starts_at:e.starts_at,p_ends_at:e.ends_at,p_is_published:!e.is_published});if(error)return adminMessage(error.message,true);adminRefreshEvents();loadPublicCommunityEvents();});
+ root.querySelectorAll('[data-delete-event]').forEach(btn=>btn.onclick=async()=>{if(!confirm("Delete this event?"))return;const {error}=await db.rpc("admin_delete_buildyourself_event",{p_event_id:Number(btn.dataset.deleteEvent)});if(error)return adminMessage(error.message,true);adminRefreshEvents();loadPublicCommunityEvents();});
+}
+async function adminEditEvent(e){if(!e)return;const title=prompt("Event title:",e.title);if(title===null)return;const description=prompt("Event description:",e.description||"");if(description===null)return;const starts=prompt("Start date/time (ISO format):",new Date(e.starts_at).toISOString());if(starts===null)return;const ends=prompt("End date/time (ISO format; leave blank for none):",e.ends_at?new Date(e.ends_at).toISOString():"");if(ends===null)return;const {error}=await db.rpc("admin_upsert_buildyourself_event",{p_event_id:e.id,p_title:title,p_description:description,p_starts_at:new Date(starts).toISOString(),p_ends_at:ends.trim()?new Date(ends).toISOString():null,p_is_published:e.is_published});if(error)return adminMessage(error.message,true);adminMessage("Event updated.");adminRefreshEvents();loadPublicCommunityEvents();}
+async function adminRefreshAnnouncements(){
+ const root=document.getElementById("adminAnnouncementsList");if(!root)return;root.innerHTML='<p class="muted">Loading announcements…</p>';
+ const {data,error}=await db.rpc("admin_list_buildyourself_announcements");if(error){root.innerHTML=`<div class="notice">${escapeHTML(error.message)}</div>`;return;}
+ root.innerHTML=(data||[]).map(a=>`<article class="admin-item"><div class="row" style="justify-content:space-between"><strong>${escapeHTML(a.title)}</strong><span class="status-pill ${a.is_published?'published':''}">${a.is_published?'LIVE':'DRAFT'}</span></div><p>${escapeHTML(a.message)}</p><small>${a.expires_at?'Expires '+new Date(a.expires_at).toLocaleString():'No expiry'}</small><div class="admin-item-actions"><button data-edit-announcement="${a.id}">Edit</button><button data-toggle-announcement="${a.id}" data-published="${a.is_published}">${a.is_published?'Unpublish':'Publish'}</button><button data-delete-announcement="${a.id}">Delete</button></div></article>`).join("")||'<p class="muted">No announcements yet.</p>';
+ root.querySelectorAll('[data-edit-announcement]').forEach(btn=>btn.onclick=()=>adminEditAnnouncement((data||[]).find(a=>String(a.id)===btn.dataset.editAnnouncement)));
+ root.querySelectorAll('[data-toggle-announcement]').forEach(btn=>btn.onclick=async()=>{const a=(data||[]).find(x=>String(x.id)===btn.dataset.toggleAnnouncement);if(!a)return;const {error}=await db.rpc("admin_upsert_buildyourself_announcement",{p_announcement_id:a.id,p_title:a.title,p_message:a.message,p_expires_at:a.expires_at,p_is_published:!a.is_published});if(error)return adminMessage(error.message,true);adminRefreshAnnouncements();loadPublicAnnouncement();});
+ root.querySelectorAll('[data-delete-announcement]').forEach(btn=>btn.onclick=async()=>{if(!confirm("Delete this announcement?"))return;const {error}=await db.rpc("admin_delete_buildyourself_announcement",{p_announcement_id:Number(btn.dataset.deleteAnnouncement)});if(error)return adminMessage(error.message,true);adminRefreshAnnouncements();loadPublicAnnouncement();});
+}
+async function adminEditAnnouncement(a){if(!a)return;const title=prompt("Announcement title:",a.title);if(title===null)return;const message=prompt("Announcement message:",a.message);if(message===null)return;const expiry=prompt("Expiry date/time (ISO format; leave blank for no expiry):",a.expires_at?new Date(a.expires_at).toISOString():"");if(expiry===null)return;const {error}=await db.rpc("admin_upsert_buildyourself_announcement",{p_announcement_id:a.id,p_title:title,p_message:message,p_expires_at:expiry.trim()?new Date(expiry).toISOString():null,p_is_published:a.is_published});if(error)return adminMessage(error.message,true);adminRefreshAnnouncements();loadPublicAnnouncement();}
+async function adminRefreshReports(){
+ const root=document.getElementById("adminReportsList");if(!root)return;root.innerHTML='<p class="muted">Loading reports…</p>';
+ const {data,error}=await db.rpc("admin_list_buildyourself_reports");if(error){root.innerHTML=`<div class="notice">${escapeHTML(error.message)}</div>`;return;}
+ const count=(data||[]).filter(r=>r.status==='open').length;const badge=document.getElementById("adminReportCount");if(badge)badge.textContent=count;
+ root.innerHTML=(data||[]).map(r=>`<article class="admin-item"><div class="row" style="justify-content:space-between"><strong>Report #${r.id} · ${escapeHTML(r.content_type.toUpperCase())}</strong><span class="status-pill">${escapeHTML(r.status.toUpperCase())}</span></div><p>Content reference: ${escapeHTML(r.content_ref)}</p><p>Reason: ${escapeHTML(r.reason)}</p><p>${escapeHTML(r.details||'')}</p><small>Reporter: ${escapeHTML(r.reporter_id)} · ${new Date(r.created_at).toLocaleString()}</small>${r.status==='open'?`<div class="admin-item-actions"><button data-report-status="reviewed" data-report-id="${r.id}">Mark reviewed</button><button data-report-status="dismissed" data-report-id="${r.id}">Dismiss</button></div>`:''}</article>`).join("")||'<p class="muted">No reports submitted.</p>';
+ root.querySelectorAll('[data-report-status]').forEach(btn=>btn.onclick=async()=>{const {error}=await db.rpc("admin_update_buildyourself_report",{p_report_id:Number(btn.dataset.reportId),p_status:btn.dataset.reportStatus});if(error)return adminMessage(error.message,true);adminRefreshReports();});
+}
 async function openAdminPanel(){
  if(!isBuildYourselfAdmin())return alert("Admin access denied.");
- showPage("settingsDetailPage");document.getElementById("settingsDetailTitle").textContent="ADMIN CONTROL PANEL";document.getElementById("settingsDetailDescription").textContent="Manage registered accounts, EXP, leaderboard records, and custom titles.";
- const root=document.getElementById("settingsTool");root.innerHTML='<p class="muted">Verifying admin permissions with Supabase...</p>';
- const {data:users,error}=await db.rpc("admin_list_buildyourself_users");
- if(error){root.innerHTML='<div class="notice">Admin tools are not active yet. Run the complete setup.sql in Supabase SQL Editor. '+escapeHTML(error.message)+'</div>';return;}
- root.innerHTML=`<div class="row"><h2>ALL REGISTERED USERS</h2><button id="refreshAdmin">Refresh</button></div><p class="muted">${users.length} accounts found. EXP edits and title awards are checked by the database.</p><div id="adminUsers"></div><h3>AWARD A CUSTOM TITLE</h3><label>User ID</label><input id="adminTargetId" placeholder="Paste the target user's UID"><label>Custom title (2–48 characters)</label><input id="adminTitleName" maxlength="48" placeholder="THE CHOSEN ONE"><button class="primary" id="adminAwardTitle">Award Title</button><p id="adminMessage" class="muted"></p>`;
- const list=root.querySelector("#adminUsers");
- users.forEach(u=>{const card=document.createElement("div");card.className="admin-user";card.innerHTML=`<div><strong>${escapeHTML(u.profile?.displayName||u.nickname||u.username||"Player")}</strong><p class="muted">${escapeHTML(u.user_id)}</p><p>${Number(u.exp)||0} EXP · ${Number(u.profile?.workoutSessions)||0} workouts · ${Number(u.profile?.studySessions)||0} study sessions · ${(u.profile?.earnedAchievements||[]).length} achievements · ${u.profile_public?"Public profile":"Private profile"} · ${u.leaderboard_enabled?"Leaderboard on":"Leaderboard off"}</p></div><div><input type="number" min="0" max="10000000" value="${Number(u.exp)||0}" aria-label="Set EXP"><button class="primary">Save EXP</button></div>`;
-  const input=card.querySelector("input"),btn=card.querySelector("button");btn.onclick=async()=>{const value=Math.floor(Number(input.value));if(!Number.isFinite(value)||value<0)return alert("Enter a valid EXP amount.");btn.disabled=true;const {error}=await db.rpc("admin_adjust_buildyourself_exp",{p_user_id:u.user_id,p_new_exp:value});btn.disabled=false;if(error)return alert(error.message);showCompletionToast("EXP updated.");openAdminPanel();};list.appendChild(card);});
- root.querySelector("#refreshAdmin").onclick=openAdminPanel;
- root.querySelector("#adminAwardTitle").onclick=async()=>{const uid=root.querySelector("#adminTargetId").value.trim(),title=root.querySelector("#adminTitleName").value.trim(),msg=root.querySelector("#adminMessage");if(!uid||title.length<2||title.length>48){msg.textContent="Enter a valid user UID and a title of 2–48 characters.";return;}const {error}=await db.rpc("admin_award_buildyourself_title",{p_user_id:uid,p_title:title});msg.textContent=error?error.message:"Custom title awarded successfully.";};
+ showPage("settingsDetailPage");document.getElementById("settingsDetailTitle").textContent="ADMIN DASHBOARD";document.getElementById("settingsDetailDescription").textContent="Manage community members, events, reports and announcements.";
+ const root=document.getElementById("settingsTool");
+ root.innerHTML=`<div class="admin-grid"><div class="admin-stat"><small>REGISTERED USERS</small><strong id="adminUserCount">—</strong></div><div class="admin-stat"><small>OPEN REPORTS</small><strong id="adminReportCount">—</strong></div><div class="admin-stat"><small>ADMIN ACCESS</small><strong style="font-size:17px">VERIFIED</strong></div></div>
+ <div class="admin-tabs"><button class="active" data-admin-tab="users">Users</button><button data-admin-tab="events">Events</button><button data-admin-tab="announcements">Announcements</button><button data-admin-tab="reports">Reports</button></div>
+ <section class="admin-view active" data-admin-view="users"><div class="row"><h2>USER MANAGEMENT</h2><button id="refreshAdminUsers">Refresh</button></div><p class="muted">View member progress, adjust EXP and apply temporary or permanent restrictions.</p><div id="adminUsers"></div><h3>AWARD A CUSTOM TITLE</h3><div class="admin-form"><label>User UID</label><input id="adminTargetId" placeholder="User UUID"><label>Custom title</label><input id="adminTitleName" maxlength="48" placeholder="THE CHOSEN ONE"><button class="primary" id="adminAwardTitle">Award title</button></div></section>
+ <section class="admin-view" data-admin-view="events"><div class="row"><h2>EVENT MANAGEMENT</h2><button id="refreshAdminEvents">Refresh</button></div><div class="admin-form"><h3>Create community event</h3><label>Event title</label><input id="newEventTitle" maxlength="100" placeholder="Community challenge"><label>Description</label><textarea id="newEventDescription" maxlength="3000" rows="3" placeholder="Describe the event"></textarea><div class="two"><div><label>Starts</label><input id="newEventStart" type="datetime-local"></div><div><label>Ends (optional)</label><input id="newEventEnd" type="datetime-local"></div></div><label><input id="newEventPublish" type="checkbox" style="width:auto"> Publish immediately</label><button class="primary" id="createAdminEvent">Create event</button></div><div id="adminEventsList"></div></section>
+ <section class="admin-view" data-admin-view="announcements"><div class="row"><h2>GLOBAL ANNOUNCEMENTS</h2><button id="refreshAdminAnnouncements">Refresh</button></div><p class="muted">Published announcements appear on the home page for everyone.</p><div class="admin-form"><h3>Publish a global announcement</h3><label>Title</label><input id="newAnnouncementTitle" maxlength="100" placeholder="Important community update"><label>Message</label><textarea id="newAnnouncementMessage" maxlength="2000" rows="4" placeholder="Write your announcement"></textarea><label>Expiry (optional)</label><input id="newAnnouncementExpiry" type="datetime-local"><label><input id="newAnnouncementPublish" type="checkbox" checked style="width:auto"> Publish now</label><button class="primary" id="createAdminAnnouncement">Publish announcement</button></div><div id="adminAnnouncementsList"></div></section>
+ <section class="admin-view" data-admin-view="reports"><div class="row"><h2>CONTENT REPORTS</h2><button id="refreshAdminReports">Refresh</button></div><p class="muted">Only user-submitted reports appear here. Review reported blogs, videos or comments.</p><div id="adminReportsList"></div></section><p class="muted" id="adminMessage" aria-live="polite"></p>`;
+ root.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>adminSwitchTab(btn.dataset.adminTab));
+ root.querySelector('#refreshAdminUsers').onclick=adminRefreshUsers;root.querySelector('#refreshAdminEvents').onclick=adminRefreshEvents;root.querySelector('#refreshAdminAnnouncements').onclick=adminRefreshAnnouncements;root.querySelector('#refreshAdminReports').onclick=adminRefreshReports;
+ root.querySelector('#adminAwardTitle').onclick=async()=>{const uid=root.querySelector('#adminTargetId').value.trim(),title=root.querySelector('#adminTitleName').value.trim();if(!uid||title.length<2||title.length>48)return adminMessage('Enter a valid UID and a title of 2–48 characters.',true);const {error}=await db.rpc('admin_award_buildyourself_title',{p_user_id:uid,p_title:title});if(error)return adminMessage(error.message,true);adminMessage('Custom title awarded.');};
+ root.querySelector('#createAdminEvent').onclick=async()=>{const title=root.querySelector('#newEventTitle').value.trim(),description=root.querySelector('#newEventDescription').value,start=root.querySelector('#newEventStart').value,end=root.querySelector('#newEventEnd').value;if(!title||!start)return adminMessage('Enter an event title and start date.',true);const {error}=await db.rpc('admin_upsert_buildyourself_event',{p_event_id:null,p_title:title,p_description:description,p_starts_at:new Date(start).toISOString(),p_ends_at:end?new Date(end).toISOString():null,p_is_published:root.querySelector('#newEventPublish').checked});if(error)return adminMessage(error.message,true);root.querySelector('#newEventTitle').value='';root.querySelector('#newEventDescription').value='';adminMessage('Event created.');adminRefreshEvents();loadPublicCommunityEvents();};
+ root.querySelector('#createAdminAnnouncement').onclick=async()=>{const title=root.querySelector('#newAnnouncementTitle').value.trim(),message=root.querySelector('#newAnnouncementMessage').value.trim(),expiry=root.querySelector('#newAnnouncementExpiry').value;if(!title||!message)return adminMessage('Enter an announcement title and message.',true);const {error}=await db.rpc('admin_upsert_buildyourself_announcement',{p_announcement_id:null,p_title:title,p_message:message,p_expires_at:expiry?new Date(expiry).toISOString():null,p_is_published:root.querySelector('#newAnnouncementPublish').checked});if(error)return adminMessage(error.message,true);root.querySelector('#newAnnouncementTitle').value='';root.querySelector('#newAnnouncementMessage').value='';adminMessage('Announcement saved.');adminRefreshAnnouncements();loadPublicAnnouncement();};
+ await Promise.all([adminRefreshUsers(),adminRefreshEvents(),adminRefreshAnnouncements(),adminRefreshReports()]);
 }
-
 
 // Keep local guest rewards aligned with the SQL reward schedule.
 const buildYourselfExpRewards={routine:15,workout:30,study:20,quest:10,habit:5};
@@ -2093,14 +2220,14 @@ initializeApp=function(){baseInitializeApp();syncAchievements();};
    PROFILE / HOME PROGRESS / LOCAL GUEST SUPPORT PATCH
    This keeps profile customization available without Supabase Auth.
 ---------------------------------------------------------- */
-data.profile = {...data.profile, displayName:data.profile?.displayName||data.profile?.name||"", bio:data.profile?.bio||"", avatarUrl:data.profile?.avatarUrl||"", showcaseAchievements:data.profile?.showcaseAchievements||[], selectedTitle:data.profile?.selectedTitle||""};
+data.profile = {...data.profile, displayName:data.profile?.displayName||data.profile?.name||"", bio:data.profile?.bio||"", avatarUrl:data.profile?.avatarUrl||"", theme:data.profile?.theme||"purple", showcaseAchievements:data.profile?.showcaseAchievements||[], selectedTitle:data.profile?.selectedTitle||""};
 data.profilePublic = !!data.profilePublic;
 data.accountPrivacy = data.accountPrivacy || {showStats:false,showAchievements:false};
 
 function updateHeaderProfile(){
  const name=data.profile.displayName||data.profile.nickname||data.profile.name||"My Profile";
  const label=document.getElementById("headerProfileName");if(label)label.textContent=name;
- const avatar=document.getElementById("headerProfileAvatar");if(avatar){const src=safeImageUrl(data.profile.avatarUrl||"");if(src){avatar.onerror=()=>{avatar.removeAttribute("src");avatar.style.display="none";};avatar.src=src;avatar.style.display="block";}else{avatar.removeAttribute("src");avatar.style.display="none";}}
+ const avatar=document.getElementById("headerProfileAvatar");if(avatar){const src=safeImageUrl(data.profile.avatarUrl||"");if(src){avatar.src=src;avatar.style.display="block";}else{avatar.removeAttribute("src");avatar.style.display="none";}}
 }
 function openOwnProfile(){
  showPage("profilePage");renderOwnProfile();
@@ -2110,9 +2237,9 @@ function renderOwnProfile(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
  set("ownProfileName",display);set("ownProfileHandle","@"+(p.username||"guest"));set("ownProfileBio",p.bio||"Your journey, your progress.");
  set("ownProfileTitle",p.selectedTitle||"BUILD YOURSELF MEMBER");
-
+ const cover=document.getElementById("ownProfileCover");if(cover)cover.dataset.theme=p.theme||"purple";
  const avatar=document.getElementById("ownProfileAvatar"),fallback=document.getElementById("ownProfileAvatarFallback"),src=safeImageUrl(p.avatarUrl||"");
- if(src){avatar.onerror=()=>{avatar.removeAttribute("src");avatar.style.display="none";fallback.style.display="grid";};avatar.src=src;avatar.style.display="block";fallback.style.display="none";}else{avatar.removeAttribute("src");avatar.style.display="none";fallback.style.display="grid";}
+ if(src){avatar.src=src;avatar.style.display="block";fallback.style.display="none";}else{avatar.style.display="none";fallback.style.display="grid";}
  const index=rankIndex(Number(data.exp)||0),currentRank=ranks[index]?.name||"Rookie";set("ownProfileRankName",currentRank.toUpperCase());set("ownProfileRankExp",(Number(data.exp)||0).toLocaleString()+" EXP");set("ownStatExp",String(Number(data.exp)||0));set("ownStatRank",currentRank);set("ownStatWorkouts",String(Number(data.workoutSessions)||0));set("ownStatStudy",String(Number(data.studySessions)||0));set("ownStatActivities",String(totalCompleted()));set("ownStatQuests",String(questTotal()));
  const badges=document.getElementById("ownProfileBadges");if(badges){const chosen=(p.showcaseAchievements||[]).map(id=>achievements.find(a=>a.id===id)).filter(a=>a&&(data.earnedAchievements||[]).includes(a.id));badges.innerHTML=chosen.length?chosen.map(a=>`<span class="profile-badge">${a.medal} ${escapeHTML(a.name)}</span>`).join(""):'<span class="muted">Choose unlocked achievements in Edit Profile to showcase them here.</span>';}
  renderProfileWeeklyChart();updateHeaderProfile();
@@ -2129,7 +2256,7 @@ openProfileEditor=async function(){
  document.getElementById("flexNickname").value=p.nickname||"";
  document.getElementById("flexBio").value=p.bio||"";
  document.getElementById("flexAvatar").value=p.avatarUrl||"";updateAvatarPreview(safeImageUrl(p.avatarUrl||""));
- 
+ document.getElementById("flexTheme").value=p.theme||"purple";
  const choice=document.getElementById("flexAchievementChoices");choice.innerHTML="";
  achievements.filter(a=>(data.earnedAchievements||[]).includes(a.id)).forEach(a=>{const label=document.createElement("label");label.className="profile-badge";label.innerHTML=`<input type="checkbox" value="${a.id}" ${(p.showcaseAchievements||[]).includes(a.id)?"checked":""}> ${a.medal} ${escapeHTML(a.name)}`;choice.appendChild(label);});
  if(!choice.children.length)choice.textContent="Unlock achievements to showcase them here.";
@@ -2143,11 +2270,11 @@ openProfileEditor=async function(){
 };
 saveProfileFlex=async function(){
  const msg=document.getElementById("flexSaveMessage"),displayName=document.getElementById("flexDisplayName").value.trim(),nickname=document.getElementById("flexNickname").value.trim(),bio=document.getElementById("flexBio").value.trim(),avatarRaw=document.getElementById("flexAvatar").value.trim(),avatarUrl=avatarRaw?safeImageUrl(avatarRaw):"";
- if(!displayName){msg.textContent="Please enter a display name.";return;}
+ if(!displayName){msg.textContent="Please enter a display name.";return;}if(avatarRaw&&!avatarUrl){msg.textContent="Avatar must be a valid http or https image URL.";return;}
  const selected=[...document.querySelectorAll("#flexAchievementChoices input:checked")].map(x=>x.value).slice(0,5),allowed=new Set(data.earnedAchievements||[]);
  if(selected.some(id=>!allowed.has(id))){msg.textContent="You can only showcase achievements you have unlocked.";return;}
  const selectedTitle=document.getElementById("flexTitle").value;if(selectedTitle&&!(data.userTitles||[]).includes(selectedTitle)){msg.textContent="That title has not been awarded to your account.";return;}
- Object.assign(data.profile,{displayName,nickname,bio,avatarUrl,showcaseAchievements:selected,selectedTitle,name:displayName});
+ Object.assign(data.profile,{displayName,nickname,bio,avatarUrl,theme:document.getElementById("flexTheme").value||"purple",showcaseAchievements:selected,selectedTitle,name:displayName});
  if(session&&db){const patch={display_name:displayName,nickname,bio,avatar_url:avatarUrl,showcase_achievements:selected,selected_title:selectedTitle};const {error}=await db.from("public_profiles").update(patch).eq("user_id",session.user.id);if(error){msg.textContent="Saved locally, but cloud sync failed: "+error.message;saveLocal();return;}}
  await saveCloud();saveLocal();msg.textContent=session?"Profile saved and synced.":"Profile saved on this device.";renderOwnProfile();render();loadLeaderboard?.();
  setTimeout(()=>document.getElementById("profileFlexModal")?.classList.add("hidden"),650);
@@ -2196,6 +2323,8 @@ initializeApp=function(){previousInitializeApp();updateHeaderProfile();};
   body:before{z-index:-1;background:linear-gradient(rgba(7,5,18,.76),rgba(7,5,18,.86)),url('BUILD_YOURSELF_COSMIC_BG.webp') center 34%/cover fixed,radial-gradient(circle at 15% 20%,rgba(165,107,203,.12),transparent 30%),radial-gradient(circle at 85% 70%,rgba(131,191,255,.09),transparent 30%)}
   .hero,.card,.page-section,.settings-card,.reward-tile{backdrop-filter:blur(12px)}
   .profile-cover{background-image:linear-gradient(110deg,rgba(12,8,27,.55),rgba(9,20,29,.62)),url('BUILD_YOURSELF_COSMIC_BG.webp')!important;background-position:center;background-size:cover!important;box-shadow:0 18px 55px rgba(0,0,0,.32),0 0 30px rgba(65,230,180,.12)}
+  .profile-cover[data-theme="blue"]{background-image:linear-gradient(110deg,rgba(5,24,54,.64),rgba(9,20,29,.64)),url('BUILD_YOURSELF_COSMIC_BG.webp')!important}
+  .profile-cover[data-theme="green"]{background-image:linear-gradient(110deg,rgba(4,49,38,.64),rgba(9,20,29,.64)),url('BUILD_YOURSELF_COSMIC_BG.webp')!important}
   .profile-modal-card{border:1px solid rgba(81,221,180,.62)!important;background:linear-gradient(145deg,rgba(15,12,35,.98),rgba(7,22,32,.98))!important;box-shadow:0 0 0 1px rgba(87,146,255,.2),0 0 35px rgba(45,225,170,.18),0 24px 80px rgba(0,0,0,.65)!important}
   #profileFlexModal .avatar-upload-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0 18px}#profileFlexModal .avatar-upload-controls{display:grid;gap:8px;flex:1;min-width:220px}#profileFlexModal input[type=file]{max-width:100%;padding:10px;background:rgba(20,25,48,.8);border:1px solid rgba(130,160,255,.35);border-radius:12px}
   #profileFlexModal .primary,#profileFlexModal button.primary{background:linear-gradient(105deg,#2e83ef,#6043bb 58%,#168f75)!important;border:1px solid rgba(110,255,210,.65)!important;box-shadow:0 0 20px rgba(54,207,190,.24),0 0 18px rgba(77,129,255,.25)!important;color:#fff!important}
@@ -2343,21 +2472,21 @@ initAlarmSystem();
  function ensureCoverStudio(){
   const modal=document.getElementById('profileFlexModal');if(!modal||document.getElementById('flexCoverTheme'))return;
   const save=modal.querySelector('#saveProfileFlex');if(!save)return;
-  const studio=document.createElement('section');studio.className='cover-studio';studio.innerHTML=`<h3>BACKGROUND STUDIO</h3><p class="muted">Choose any theme you've already unlocked, revisit an older one, or upload your own channel-style cover image.</p><label for="flexCoverTheme">Unlocked background themes</label><select id="flexCoverTheme"><option value="">Use default profile background</option>${coverThemeOptions()}</select><label for="flexCoverFile">Upload your own background</label><input id="flexCoverFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">JPG, PNG or WebP. Images are resized to fit a profile cover.</small><div id="flexCoverPreview" class="cover-preview"></div><button type="button" id="clearFlexCover">Restore default background</button>`;
+  const studio=document.createElement('section');studio.className='cover-studio';studio.innerHTML=`<h3>BACKGROUND STUDIO</h3><p class="muted">Choose any theme you've already unlocked, revisit an older one, or upload your own channel-style cover image.</p><label for="flexCoverTheme">Unlocked background themes</label><select id="flexCoverTheme"><option value="">Use default profile background</option>${coverThemeOptions()}</select><label for="flexCoverFile">Upload your own background</label><input id="flexCoverFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">JPG, PNG or WebP. Images are resized to fit a profile cover.</small><label for="flexCoverUrl">Or use an image URL</label><input id="flexCoverUrl" maxlength="1000" placeholder="https://..."><div id="flexCoverPreview" class="cover-preview"></div><button type="button" id="clearFlexCover">Restore default background</button>`;
   save.parentNode.insertBefore(studio,save);
   const file=studio.querySelector('#flexCoverFile');
-  file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){alert('Choose a JPG, PNG or WebP image.');file.value='';return;}if(f.size>10*1024*1024){alert('Choose an image smaller than 10 MB.');file.value='';return;}const saveButton=document.getElementById('saveProfileFlex');if(saveButton)saveButton.disabled=true;const reader=new FileReader();reader.onerror=()=>{if(saveButton)saveButton.disabled=false;alert('The banner image could not be read. Please choose it again.');};reader.onload=()=>{const img=new Image();img.onerror=()=>{if(saveButton)saveButton.disabled=false;alert('The banner image could not be decoded. Please choose another image.');};img.onload=()=>{try{const scale=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');ctx.drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.78);studio.dataset.coverData=compressed;studio.dataset.clearCover='false';previewCover(compressed);}catch(error){alert('The banner could not be prepared. Please choose another image.');}finally{if(saveButton)saveButton.disabled=false;}};img.src=reader.result;};reader.readAsDataURL(f);});
-  
-  studio.querySelector('#flexCoverTheme').addEventListener('change',()=>{studio.dataset.coverData='';studio.dataset.clearCover='true';previewTheme(studio.querySelector('#flexCoverTheme').value);});
-  studio.querySelector('#clearFlexCover').onclick=()=>{studio.dataset.coverData='';studio.dataset.clearCover='true';studio.querySelector('#flexCoverTheme').value='';previewCover('');};
+  file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){alert('Choose a JPG, PNG or WebP image.');file.value='';return;}if(f.size>10*1024*1024){alert('Choose an image smaller than 10 MB.');file.value='';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.78);studio.dataset.coverData=compressed;studio.querySelector('#flexCoverUrl').value='';previewCover(compressed);};img.src=reader.result;};reader.readAsDataURL(f);});
+  studio.querySelector('#flexCoverUrl').addEventListener('input',e=>{studio.dataset.coverData='';const url=safeImageUrl(e.target.value.trim());previewCover(url);});
+  studio.querySelector('#flexCoverTheme').addEventListener('change',()=>{studio.dataset.coverData='';studio.querySelector('#flexCoverUrl').value='';previewTheme(studio.querySelector('#flexCoverTheme').value);});
+  studio.querySelector('#clearFlexCover').onclick=()=>{studio.dataset.coverData='';studio.querySelector('#flexCoverUrl').value='';studio.querySelector('#flexCoverTheme').value='';previewCover('');};
  }
  function previewCover(url){const el=document.getElementById('flexCoverPreview');if(el)el.style.backgroundImage=url?`linear-gradient(110deg,rgba(8,10,22,.25),rgba(8,10,22,.5)),url("${url.replace(/"/g,'%22')}")`:'linear-gradient(130deg,#34254a,#172b42)';}
  function themeBackground(name){const index=themeUnlocks.findIndex(t=>t.name===name);if(index<0)return '';const sample=document.createElement('div');sample.className='reward-theme-tile theme-art-'+index;sample.style.position='absolute';sample.style.visibility='hidden';document.body.appendChild(sample);const bg=getComputedStyle(sample).backgroundImage;sample.remove();return bg;}
  function previewTheme(name){const el=document.getElementById('flexCoverPreview');if(!el)return;el.style.backgroundImage=name?themeBackground(name):'linear-gradient(130deg,#34254a,#172b42)';}
  function applyProfileCover(){const cover=document.getElementById('ownProfileCover');if(!cover)return;const p=data.profile||{};if(p.coverImage){cover.dataset.userBackground='true';cover.style.setProperty('--user-cover',`linear-gradient(110deg,rgba(8,10,22,.38),rgba(8,10,22,.58)),url("${p.coverImage.replace(/"/g,'%22')}")`);}else if(p.coverTheme){const bg=themeBackground(p.coverTheme);if(bg){cover.dataset.userBackground='true';cover.style.setProperty('--user-cover',bg);cover.style.backgroundPosition='center';}}else{delete cover.dataset.userBackground;cover.style.removeProperty('--user-cover');}}
  const previousRenderOwnProfile=renderOwnProfile;renderOwnProfile=function(){previousRenderOwnProfile();applyProfileCover();};
- const previousOpenProfileEditor=openProfileEditor;openProfileEditor=async function(){await previousOpenProfileEditor();ensureCoverStudio();const p=data.profile||{},studio=document.querySelector('#profileFlexModal .cover-studio');if(!studio)return;const theme=document.getElementById('flexCoverTheme');theme.innerHTML='<option value="">Use default profile background</option>'+coverThemeOptions();theme.value=p.coverTheme||'';studio.dataset.coverData=p.coverImage||'';studio.dataset.clearCover='false';if(p.coverImage){previewCover(p.coverImage);}else if(p.coverTheme){previewTheme(p.coverTheme);}else{previewCover('');}};
- const previousSaveProfileFlex=saveProfileFlex;saveProfileFlex=async function(){const studio=document.querySelector('#profileFlexModal .cover-studio');if(!studio){return previousSaveProfileFlex();}const theme=document.getElementById('flexCoverTheme').value;const typedUrl='';let coverImage=studio.dataset.coverData||'';if(studio.dataset.clearCover==='true')coverImage='';else if(!coverImage)coverImage=data.profile.coverImage||'';await previousSaveProfileFlex();data.profile.coverTheme=theme;data.profile.coverImage=coverImage;await saveCloud();saveLocal();renderOwnProfile();};
+ const previousOpenProfileEditor=openProfileEditor;openProfileEditor=async function(){await previousOpenProfileEditor();ensureCoverStudio();const p=data.profile||{},studio=document.querySelector('#profileFlexModal .cover-studio');if(!studio)return;const theme=document.getElementById('flexCoverTheme');theme.innerHTML='<option value="">Use default profile background</option>'+coverThemeOptions();theme.value=p.coverTheme||'';studio.dataset.coverData='';document.getElementById('flexCoverUrl').value=p.coverImage&&!p.coverImage.startsWith('data:')?p.coverImage:'';if(p.coverImage){previewCover(p.coverImage);}else if(p.coverTheme){previewTheme(p.coverTheme);}else{previewCover('');}};
+ const previousSaveProfileFlex=saveProfileFlex;saveProfileFlex=async function(){const studio=document.querySelector('#profileFlexModal .cover-studio');if(!studio){return previousSaveProfileFlex();}const theme=document.getElementById('flexCoverTheme').value;const typedUrl=document.getElementById('flexCoverUrl').value.trim();let coverImage=studio.dataset.coverData||'';if(!coverImage&&typedUrl){coverImage=safeImageUrl(typedUrl);if(!coverImage){document.getElementById('flexSaveMessage').textContent='Please enter a valid http or https image URL.';return;}}await previousSaveProfileFlex();data.profile.coverTheme=theme;data.profile.coverImage=coverImage;await saveCloud();saveLocal();renderOwnProfile();};
 })();
 
 /* HOME EXPORT + ALL-TIME HISTORY + THEME PREVIEW + BACKGROUND CROP CONTROLS */
@@ -2699,7 +2828,7 @@ initAlarmSystem();
   const existing=[...select.options].filter(o=>!Object.keys(art).includes(o.value));
   select.innerHTML=existing.map(o=>`<option value="${o.value.replace(/"/g,"&quot;")}">${o.textContent}</option>`).join("")+achievementOptions;
   select.value=current;
-  const urlInput=null;
+  const urlInput=document.getElementById("flexCoverUrl");
   if(data.profile?.coverImage){paintCoverPreview("",data.profile.coverImage);}
   else if(current&&art[current]&&unlocked(current)){paintCoverPreview(current,"");}
   else{paintCoverPreview("","");}
@@ -2731,65 +2860,6 @@ initAlarmSystem();
  if(document.getElementById("profilePage")&&!document.getElementById("profilePage").classList.contains("hidden"))applyAchievementProfileCover();
 })();
 
-
-/* DAILY ROUTINE DEFAULT TIMES — one place to edit and restore each task */
-(function installRoutineScheduleSettings(){
- const defaults={
-  'Wake up':'06:30','Make your bed':'06:40','Brush teeth':'06:45','Morning planning':'06:55',
-  'Morning shower':'07:10','Personal hygiene':'07:30','Body hygiene':'07:40','Clean clothes':'07:50',
-  'Breakfast':'08:00','Balanced meal':'08:15','Study session':'09:00','Review lessons':'11:00','Complete homework':'16:00',
-  'Daily movement':'17:00','Stretching':'17:15','Outdoor walk':'17:30','Organize tomorrow':'20:00','Relaxing activity':'20:15',
-  'Personal habit':'19:00','Daily reflection':'21:00','Prepare for bed':'21:45','Sleep on time':'22:30'
- };
- const sectionDefaults={'MORNING ROUTINE':'06:30','MORNING SHOWER':'07:10','BODY GLOW-UP':'07:40','BREAKFAST AND NUTRITION':'08:00','STUDY ROUTINE':'09:00','FITNESS AND MOVEMENT':'17:00','EVENING ROUTINE':'20:00','PERSONAL HABITS':'19:00','SLEEP ROUTINE':'21:45'};
- window.defaultRoutineTime=function(section,name){return defaults[name]||sectionDefaults[section]||'09:00';};
- (function ensureTimes(){Object.entries(data.activities||{}).forEach(([section,items])=>(items||[]).forEach(item=>{if(!/^\d{2}:\d{2}$/.test(item.scheduleTime||''))item.scheduleTime=defaultRoutineTime(section,item.name);}));})();
- const style=document.createElement('style');style.textContent=`
- .routine-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
- .routine-heading-row .section-title{margin:0;flex:1}
- .routine-schedule-gear{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:21px;color:var(--lavender);border:1px solid rgba(201,162,240,.42);background:linear-gradient(145deg,rgba(165,107,203,.2),rgba(33,22,43,.95))}
- .routine-schedule-gear:hover{transform:rotate(25deg);box-shadow:0 0 18px rgba(165,107,203,.28)}
- .routine-schedule-overlay{position:fixed;inset:0;z-index:10050;background:rgba(5,3,10,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
- .routine-schedule-dialog{width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
- .routine-schedule-group{padding:14px 0;border-top:1px solid rgba(201,162,240,.14)}
- .routine-schedule-group h3{font-size:14px;letter-spacing:.06em;margin:0 0 10px;color:var(--lavender)}
- .routine-schedule-item{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:10px;align-items:center;padding:8px 0}
- .routine-schedule-item label{color:var(--text);font-size:13px}
- .routine-schedule-item input{padding:8px;min-width:0;color:var(--text);background:var(--bg2)}
- .routine-schedule-item .restore-routine-time{font-size:11px;padding:7px 9px;white-space:nowrap}
- .routine-schedule-item .restore-routine-time[hidden]{display:none}
- @media(max-width:560px){.routine-schedule-dialog{padding:15px}.routine-schedule-item{grid-template-columns:minmax(0,1fr) 112px}.routine-schedule-item .restore-routine-time{grid-column:2;justify-self:start}}
- `;document.head.appendChild(style);
- window.openRoutineScheduleEditor=function(){
-  let overlay=document.getElementById('routineScheduleEditor');
-  if(!overlay){
-   overlay=document.createElement('div');overlay.id='routineScheduleEditor';overlay.className='routine-schedule-overlay';overlay.setAttribute('role','presentation');
-   overlay.innerHTML=`<section class="routine-schedule-dialog" role="dialog" aria-modal="true" aria-labelledby="routineScheduleTitle"><div class="row" style="align-items:center;gap:12px"><div><h2 id="routineScheduleTitle" style="margin:0">Daily Routine Schedule</h2><p class="muted" style="margin:5px 0 0">Edit each routine time here. Changes save automatically.</p></div><button type="button" aria-label="Close schedule editor" data-close-routine-schedule>✕</button></div><div id="routineScheduleEditorList" style="margin-top:14px"></div></section>`;
-   document.body.appendChild(overlay);
-   overlay.addEventListener('click',e=>{if(e.target===overlay)window.closeRoutineScheduleEditor();});
-   overlay.querySelector('[data-close-routine-schedule]').addEventListener('click',window.closeRoutineScheduleEditor);
-  }
-  const list=overlay.querySelector('#routineScheduleEditorList');list.innerHTML='';
-  Object.entries(data.activities||{}).forEach(([section,items])=>{
-   const group=document.createElement('div');group.className='routine-schedule-group';
-   const heading=document.createElement('h3');heading.textContent=section;group.appendChild(heading);
-   (items||[]).forEach(item=>{
-    const row=document.createElement('div');row.className='routine-schedule-item';
-    const label=document.createElement('label');label.textContent=item.name;
-    const input=document.createElement('input');input.type='time';input.value=item.scheduleTime||defaultRoutineTime(section,item.name);input.setAttribute('aria-label','Scheduled time for '+item.name);
-    const restore=document.createElement('button');restore.type='button';restore.className='restore-routine-time';restore.textContent='Restore Default';
-    const isDefault=()=>input.value===defaultRoutineTime(section,item.name);restore.hidden=isDefault();
-    input.addEventListener('change',()=>{item.scheduleTime=input.value||defaultRoutineTime(section,item.name);input.value=item.scheduleTime;restore.hidden=isDefault();saveLocal();saveCloud();});
-    restore.addEventListener('click',()=>{item.scheduleTime=defaultRoutineTime(section,item.name);input.value=item.scheduleTime;restore.hidden=true;saveLocal();saveCloud();});
-    row.append(label,input,restore);group.appendChild(row);
-   });
-   list.appendChild(group);
-  });
-  overlay.style.display='flex';document.body.style.overflow='hidden';
- };
- window.closeRoutineScheduleEditor=function(){const overlay=document.getElementById('routineScheduleEditor');if(overlay)overlay.style.display='none';document.body.style.overflow='';};
- window.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeRoutineScheduleEditor();});
-})();
 
 /* STOPWATCHES: daily routines, step counter, and gym workout */
 (function(){
@@ -3140,603 +3210,6 @@ button,a,input,select,textarea{touch-action:manipulation}
       return result;
     };
   }
-})();
-</script>
-
-
-<script id="buildyourself-hourly-activity">
-(function () {
-  "use strict";
-
-  // One tracker instance per page. Re-running initialization cannot add timers/listeners.
-  if (window.__BUILDYOURSELF_HOURLY_ACTIVITY_V1__) return;
-  const tracker = window.__BUILDYOURSELF_HOURLY_ACTIVITY_V1__ = {
-    timer: null,
-    running: false,
-    lastTick: 0,
-    lastLocalSave: 0,
-    lastCloudSave: 0,
-    cloudSavePending: false,
-    stateKey: ""
-  };
-
-  const milestones = [
-    { id: "hour_1", hours: 1, title: "First Session" },
-    { id: "hour_5", hours: 5, title: "Getting Comfortable" },
-    { id: "hour_15", hours: 15, title: "Regular Visitor" },
-    { id: "hour_30", hours: 30, title: "Dedicated Explorer" },
-    { id: "hour_60", hours: 60, title: "Consistent Presence" },
-    { id: "hour_100", hours: 100, title: "Hundred-Hour Veteran" },
-    { id: "hour_150", hours: 150, title: "Timekeeper Elite" },
-    { id: "hour_200", hours: 200, title: "Eternal Builder" }
-  ];
-  const HOUR_MS = 60 * 60 * 1000;
-
-  function emptyState() {
-    return { totalMs: 0, manualMs: 0, earned: [] };
-  }
-
-  function normalizeState(value) {
-    const state = value && typeof value === "object" ? value : {};
-    const totalMs = Number(state.totalMs);
-    const earned = Array.isArray(state.earned) ? state.earned : [];
-    return {
-      totalMs: Number.isFinite(totalMs) && totalMs > 0 ? Math.floor(totalMs) : 0,
-      manualMs: Number.isFinite(Number(state.manualMs)) && Number(state.manualMs) > 0 ? Math.floor(Number(state.manualMs)) : 0,
-      earned: earned.filter(item =>
-        item && typeof item === "object" &&
-        milestones.some(m => m.id === item.id)
-      )
-    };
-  }
-
-  function mergeStates(a, b) {
-    const left = normalizeState(a);
-    const right = normalizeState(b);
-    const byId = new Map();
-    [...left.earned, ...right.earned].forEach(item => {
-      const old = byId.get(item.id);
-      if (!old || (!old.earnedAt && item.earnedAt)) byId.set(item.id, item);
-    });
-    return {
-      totalMs: Math.max(left.totalMs, right.totalMs),
-      manualMs: Math.max(left.manualMs, right.manualMs),
-      earned: milestones.filter(m => byId.has(m.id)).map(m => byId.get(m.id))
-    };
-  }
-
-  function currentStorageKey() {
-    const uid = session && session.user && session.user.id;
-    return "buildyourself_hourly_activity_v1_" + (uid ? "user_" + uid : "guest");
-  }
-
-  function readLocalState(key) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? normalizeState(JSON.parse(raw)) : emptyState();
-    } catch (error) {
-      console.warn("Hourly activity local data could not be read:", error);
-      return emptyState();
-    }
-  }
-
-  function isVisible() {
-    return document.visibilityState !== "hidden" && !document.hidden;
-  }
-
-  function awardReachedMilestones() {
-    const state = normalizeState(data.hourlyActivity);
-    const earnedIds = new Set(state.earned.map(item => item.id));
-    let changed = false;
-    milestones.forEach(milestone => {
-      if (state.totalMs >= milestone.hours * HOUR_MS && !earnedIds.has(milestone.id)) {
-        state.earned.push({
-          id: milestone.id,
-          title: milestone.title,
-          hours: milestone.hours,
-          earnedAt: new Date().toISOString()
-        });
-        earnedIds.add(milestone.id);
-        changed = true;
-        if (typeof showCompletionToast === "function") {
-          showCompletionToast("✦ " + milestone.title + " hourly achievement unlocked.");
-        }
-      }
-    });
-    if (changed) {
-      state.earned.sort((a, b) => a.hours - b.hours);
-      data.hourlyActivity = state;
-    }
-    return changed;
-  }
-
-  function requestCloudSave() {
-    if (!session || !db || tracker.cloudSavePending) return;
-    tracker.cloudSavePending = true;
-    Promise.resolve()
-      .then(() => saveCloud())
-      .catch(error => console.warn("Hourly activity cloud sync failed:", error))
-      .finally(() => { tracker.cloudSavePending = false; });
-  }
-
-  function persist(forceCloud) {
-    data.hourlyActivity = normalizeState(data.hourlyActivity);
-    try {
-      localStorage.setItem(tracker.stateKey, JSON.stringify(data.hourlyActivity));
-    } catch (error) {
-      console.warn("Hourly activity could not be saved locally:", error);
-    }
-    if (typeof saveLocal === "function") saveLocal();
-    const now = Date.now();
-    tracker.lastLocalSave = now;
-    if (forceCloud || now - tracker.lastCloudSave >= 15000) {
-      tracker.lastCloudSave = now;
-      requestCloudSave();
-    }
-  }
-
-  function formatDuration(ms, includeSeconds) {
-    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    const hh = String(hours).padStart(2, "0");
-    const mm = String(minutes).padStart(2, "0");
-    const ss = String(seconds).padStart(2, "0");
-    return includeSeconds ? hh + ":" + mm + ":" + ss :
-      (hours ? hours + "h " : "") + minutes + "m";
-  }
-
-  function renderHourlyActivity() {
-    const root = document.getElementById("hourlyActivitySection");
-    if (!root) return;
-    const state = normalizeState(data.hourlyActivity);
-    const earned = new Map(state.earned.map(item => [item.id, item]));
-    const nextIndex = milestones.findIndex(m => state.totalMs < m.hours * HOUR_MS);
-    const next = nextIndex < 0 ? null : milestones[nextIndex];
-    const previousHours = nextIndex <= 0 ? 0 : milestones[nextIndex - 1].hours;
-    const previousMs = previousHours * HOUR_MS;
-    const targetMs = next ? next.hours * HOUR_MS : 200 * HOUR_MS;
-    const progress = next
-      ? Math.max(0, Math.min(100, ((state.totalMs - previousMs) / (targetMs - previousMs)) * 100))
-      : 100;
-    const remaining = next ? Math.max(0, targetMs - state.totalMs) : 0;
-
-    const total = root.querySelector("#hourlyTotal");
-    const live = root.querySelector("#hourlyLiveTimer");
-    const progressText = root.querySelector("#hourlyProgressText");
-    const progressBar = root.querySelector("#hourlyProgressBar");
-    const nextText = root.querySelector("#hourlyNextAchievement");
-    const list = root.querySelector("#hourlyAchievementList");
-    if (total) total.textContent = formatDuration(state.totalMs, false);
-    if (live) live.textContent = formatDuration(state.totalMs, true);
-    if (progressText) progressText.textContent = next
-      ? progress.toFixed(1) + "% toward " + next.title
-      : "100% · All hourly milestones completed";
-    if (progressBar) {
-      progressBar.style.width = progress + "%";
-      progressBar.setAttribute("aria-valuenow", String(Math.round(progress)));
-    }
-    if (nextText) nextText.textContent = next
-      ? next.title + " · " + formatDuration(remaining, false) + " remaining"
-      : "Eternal Builder · Highest hourly achievement reached (200 hours).";
-
-    if (list) {
-      list.replaceChildren();
-      milestones.forEach(milestone => {
-        const record = earned.get(milestone.id);
-        const tile = document.createElement("article");
-        tile.className = "reward-tile hourly-achievement-tile" + (record ? " unlocked" : "");
-        const title = document.createElement("h3");
-        title.textContent = milestone.title;
-        const description = document.createElement("p");
-        description.textContent = milestone.hours + " active website hour" + (milestone.hours === 1 ? "" : "s");
-        const status = document.createElement("span");
-        status.className = "reward-status";
-        status.textContent = record ? "✓ UNLOCKED" : "🔒 LOCKED";
-        tile.append(title, description, status);
-        if (record && record.earnedAt) {
-          const date = document.createElement("small");
-          date.className = "muted hourly-earned-date";
-          const earnedDate = new Date(record.earnedAt);
-          date.textContent = Number.isNaN(earnedDate.getTime())
-            ? "Previously earned"
-            : "Earned " + earnedDate.toLocaleString();
-          tile.appendChild(date);
-        }
-        list.appendChild(tile);
-      });
-    }
-  }
-
-  function addManualHourlyTime(){
-    const hoursRaw=window.prompt("How many hours would you like to add? Enter 0 if none.","0");
-    if(hoursRaw===null)return;
-    const minutesRaw=window.prompt("How many additional minutes? (0–59)","0");
-    if(minutesRaw===null)return;
-    const hours=Number(hoursRaw),minutes=Number(minutesRaw);
-    if(!Number.isInteger(hours)||hours<0||hours>10000||!Number.isInteger(minutes)||minutes<0||minutes>59||hours+minutes/60<=0){alert("Enter valid time: 0–10,000 whole hours and 0–59 minutes, with a total greater than zero.");return;}
-    const state=normalizeState(data.hourlyActivity);const added=(hours*60+minutes)*60*1000;
-    state.totalMs+=added;state.manualMs+=added;data.hourlyActivity=state;awardReachedMilestones();persist(true);renderHourlyActivity();
-    if(typeof renderOwnProfile==="function")renderOwnProfile();
-  }
-  window.addManualHourlyTime=addManualHourlyTime;
-
-  function ensureHourlyUi() {
-    const page = document.getElementById("rewardsPage");
-    if (!page || document.getElementById("hourlyActivitySection")) return;
-    const section = document.createElement("section");
-    section.className = "page-section";
-    section.id = "hourlyActivitySection";
-    section.innerHTML = `
-      <div class="row hourly-heading">
-        <div><h2>Hourly Activity</h2><p class="muted">Active time on this website only. This tracker is separate from EXP and rank.</p></div>
-        <span class="tag">TIME MILESTONES</span>
-      </div>
-      <div class="page-grid hourly-summary-grid">
-        <button type="button" class="reward-tile unlocked" id="hourlyTotalAddButton" style="text-align:left;cursor:pointer"><p class="muted">TOTAL ACTIVE TIME · CLICK TO ADD</p><div class="stat" id="hourlyTotal">0m</div></button>
-        <div class="reward-tile"><p class="muted">LIVE TIMER</p><div class="stat" id="hourlyLiveTimer">00:00:00</div></div>
-      </div>
-      <div class="hourly-progress-block">
-        <div class="row"><strong>Progress toward next milestone</strong><span id="hourlyProgressText" class="muted">0%</span></div>
-        <div class="progress" role="progressbar" aria-label="Hourly achievement progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="hourlyProgressBar" style="width:0%"></span></div>
-        <p class="muted" id="hourlyNextAchievement">First Session · 1h remaining</p>
-      </div>
-      <h3 class="section-title">Hourly Achievement Titles</h3>
-      <div class="reward-grid" id="hourlyAchievementList"></div>
-    `;
-    const rewards = document.getElementById("rewardAchievements");
-    if (rewards && rewards.parentElement) rewards.parentElement.insertAdjacentElement("afterend", section);
-    else page.appendChild(section);
-    renderHourlyActivity();
-  }
-
-  document.addEventListener("click",function(event){if(event.target.closest("#hourlyTotalAddButton"))addManualHourlyTime();});
-  const previousProfileRenderForHourly=renderOwnProfile;
-  renderOwnProfile=function(){
-    previousProfileRenderForHourly();
-    const grid=document.querySelector("#profilePage .profile-stat-grid");if(!grid)return;
-    let tile=document.getElementById("profileHourlyTimeTile");if(!tile){tile=document.createElement("button");tile.type="button";tile.id="profileHourlyTimeTile";tile.className="profile-stat";tile.style.cssText="cursor:pointer;text-align:center;border:1px solid var(--border);color:inherit;background:rgba(255,255,255,.045)";tile.innerHTML='<strong id="profileHourlyTimeValue">0m</strong>Total Active Time · Add Time';tile.addEventListener("click",addManualHourlyTime);grid.appendChild(tile);}
-    const value=tile.querySelector("strong");if(value)value.textContent=formatDuration(normalizeState(data.hourlyActivity).totalMs,false);
-  };
-
-  function tick() {
-    if (!tracker.running || !isVisible()) {
-      tracker.lastTick = performance.now();
-      return;
-    }
-    const now = performance.now();
-    const delta = Math.max(0, Math.min(5000, now - tracker.lastTick));
-    tracker.lastTick = now;
-    if (delta > 0) {
-      const state = normalizeState(data.hourlyActivity);
-      state.totalMs += Math.floor(delta);
-      data.hourlyActivity = state;
-      awardReachedMilestones();
-    }
-    const wallNow = Date.now();
-    if (wallNow - tracker.lastLocalSave >= 5000) persist(false);
-    if (wallNow - tracker.lastCloudSave >= 15000) persist(true);
-    renderHourlyActivity();
-  }
-
-  function startTracker() {
-    if (tracker.timer !== null) return;
-    tracker.stateKey = currentStorageKey();
-    const localState = readLocalState(tracker.stateKey);
-    if (session) {
-      data.hourlyActivity = mergeStates(data.hourlyActivity, localState);
-    } else {
-      // Guest progress is isolated from any previously signed-in account.
-      data.hourlyActivity = localState;
-    }
-    awardReachedMilestones();
-    persist(false);
-    ensureHourlyUi();
-    tracker.running = isVisible();
-    tracker.lastTick = performance.now();
-    tracker.timer = window.setInterval(tick, 1000);
-    renderHourlyActivity();
-  }
-
-  // Preserve local progress while loading cloud state, without mixing accounts.
-  const originalLoadCloud = loadCloud;
-  loadCloud = async function () {
-    const key = currentStorageKey();
-    const localState = readLocalState(key);
-    data.hourlyActivity = emptyState();
-    await originalLoadCloud();
-    tracker.stateKey = key;
-    data.hourlyActivity = mergeStates(data.hourlyActivity, localState);
-    awardReachedMilestones();
-    persist(false);
-    if (session && normalizeState(data.hourlyActivity).totalMs > normalizeState(localState).totalMs) {
-      // The cloud copy may be newer; it is already authoritative and is not re-awarded.
-    } else if (session && localState.totalMs > 0) {
-      requestCloudSave();
-    }
-  };
-
-  const originalInitializeApp = initializeApp;
-  initializeApp = function () {
-    originalInitializeApp.apply(this, arguments);
-    startTracker();
-  };
-
-  const originalRenderRewardsPage = renderRewardsPage;
-  renderRewardsPage = function () {
-    const result = originalRenderRewardsPage.apply(this, arguments);
-    ensureHourlyUi();
-    renderHourlyActivity();
-    return result;
-  };
-
-  const originalOpenTool = openTool;
-  openTool = function (name) {
-    if (name === "player-guideline") {
-      showPage("settingsDetailPage");
-      document.getElementById("settingsDetailTitle").textContent = "PLAYER GUIDELINE";
-      document.getElementById("settingsDetailDescription").textContent = "Your complete guide to activity time, player roles, EXP ranks, and achievements.";
-      const root=document.getElementById("settingsTool");
-      const roleRows = [
-        [1,"First Session","First Session","1 hour"],
-        [5,"Getting Comfortable","Getting Comfortable","5 hours"],
-        [15,"Regular Visitor","Regular Visitor","15 hours"],
-        [30,"Dedicated Explorer","Dedicated Explorer","30 hours"],
-        [60,"Consistent Presence","Consistent Presence","60 hours"],
-        [100,"Hundred-Hour Veteran","Hundred-Hour Veteran","100 hours"],
-        [150,"Timekeeper Elite","Timekeeper Elite","150 hours"],
-        [200,"Eternal Builder","Eternal Builder","200 hours"]
-      ];
-      const roleHtml=roleRows.map((r,i)=>`<div class="list-item"><div class="row"><strong>${r[1]}</strong><span class="tag">${r[3]}</span></div><p class="muted">Reach ${r[3]} of total activity time to unlock the <strong>${r[2]}</strong> hourly achievement title${i===7?" (highest hourly milestone)":""}.</p></div>`).join("");
-      const rankHtml=ranks.map((r,i)=>{const reward=themeUnlocks.filter(t=>t.rank===i).map(t=>t.name);return `<div class="list-item"><div class="row"><strong>${r.name}</strong><span class="tag">${Number(r.xp).toLocaleString()} EXP</span></div><p class="muted">Reach ${Number(r.xp).toLocaleString()} total EXP to achieve this rank.${reward.length?` Rank reward: <strong>${reward.join(", ")}</strong> theme unlock.`:" No rank-specific theme is assigned at this tier; continue earning EXP and achievements."}</p></div>`;}).join("");
-      root.innerHTML=`<h2>WELCOME TO BUILD YOURSELF</h2>
-      <p>This guide explains how your website activity is counted, how player roles and EXP ranks work, and which achievements unlock as you progress.</p>
-      <h3>Total Activity Time</h3>
-      <p><strong>Automatic time:</strong> The tracker counts time while BUILD YOURSELF is open in a visible browser tab. It pauses when the tab is hidden, the browser is minimized, or you leave/close the page. It resumes when you return.</p>
-      <p><strong>Manual time:</strong> Open your profile and select your Total Active Time figure to add hours and minutes manually. Manual additions are included in your total and hourly achievement progress, and are recorded separately from automatically tracked time.</p>
-      <p><strong>Saving:</strong> Activity time is saved on this device and synchronized for signed-in accounts where cloud sync is available. Refreshing the page should not reset your saved total. Avoid clearing browser site data if you use Guest mode.</p>
-      <h3>Player Roles — Based on Total Activity Time</h3>
-      <p>Roles measure how much total time you have spent using BUILD YOURSELF. Both automatic and manually added time count toward these milestones.</p>${roleHtml}
-      <h3>EXP Ranks — Based on Experience Points</h3>
-      <p>Ranks are a separate progression system. Complete routines, workouts, study sessions, quests, and other supported activities to earn EXP. Your EXP rank does not change just because you add activity hours.</p>${rankHtml}
-      <h3>Achievements & Unlocks</h3>
-      <p>The eight hourly achievement titles above unlock automatically at their matching activity-time milestones. They are separate from the regular achievement collection. Regular achievements unlock when their own conditions are met—for example, completing activities, quests, workout sessions, study sessions, or maintaining activity streaks. Check Rewards & Achievements to see each condition and whether it is unlocked.</p>
-      <h3>Profile & Personal Information</h3><p>Your profile shows your current EXP rank, statistics, featured achievements, and weekly activity. Use Edit Profile to change your display name, nickname, bio, avatar upload, featured achievements, and earned display title. The banner/background studio supports local image uploads and unlocked backgrounds.</p>
-      <h3>Daily Routines & Schedule</h3><p>Each routine has one editable scheduled time. When you change a suggested time, a <strong>Restore Default</strong> option appears for that routine. Restore it to return to the suggested time; the option disappears again. There is one place to manage routine times.</p>
-      <h3>Other Settings & Tools</h3><p>Use Account & Privacy for account details and privacy preferences. The fitness, skincare, alarms, and other tools each keep their own data and controls. Guest progress is stored in this browser; signing in enables account-based synchronization where supported.</p>`;
-      return;
-    }
-    return originalOpenTool.apply(this, arguments);
-  };
-
-  function addPlayerGuidelineSettingsCard(){
-    const grid=document.querySelector("#settingsPage .settings-page-grid");if(!grid||document.getElementById("playerGuidelineSettingsCard"))return;
-    const card=document.createElement("article");card.className="settings-card";card.id="playerGuidelineSettingsCard";
-    const content=document.createElement("div"),heading=document.createElement("h2"),description=document.createElement("p"),button=document.createElement("button");
-    heading.textContent="Player Guideline";description.textContent="Understand total activity time, player roles, EXP ranks, and every achievement milestone.";button.type="button";button.textContent="Open Player Guideline →";button.addEventListener("click",()=>openTool("player-guideline"));content.append(heading,description);card.append(content,button);grid.appendChild(card);
-  }
-
-  function flushElapsedWhileVisible() {
-    if (!tracker.running) return;
-    const now = performance.now();
-    const delta = Math.max(0, Math.min(5000, now - tracker.lastTick));
-    tracker.lastTick = now;
-    if (delta > 0) {
-      const state = normalizeState(data.hourlyActivity);
-      state.totalMs += Math.floor(delta);
-      data.hourlyActivity = state;
-      awardReachedMilestones();
-    }
-    renderHourlyActivity();
-  }
-
-  function onVisibilityChange() {
-    if (isVisible()) {
-      tracker.lastTick = performance.now();
-      tracker.running = tracker.timer !== null;
-    } else {
-      flushElapsedWhileVisible();
-      tracker.running = false;
-      persist(true);
-    }
-  }
-
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("pagehide", function () {
-    flushElapsedWhileVisible();
-    tracker.running = false;
-    persist(true);
-  });
-  window.addEventListener("pageshow", function () {
-    if (tracker.timer !== null && isVisible()) {
-      tracker.lastTick = performance.now();
-      tracker.running = true;
-    }
-  });
-
-  const style = document.createElement("style");
-  style.id = "buildyourself-hourly-activity-style";
-  style.textContent = `
-    #hourlyActivitySection .hourly-summary-grid{margin:12px 0}
-    #hourlyActivitySection .hourly-summary-grid .reward-tile{min-width:0}
-    #hourlyActivitySection .hourly-progress-block{padding:16px;border:1px solid var(--border);border-radius:14px;background:#120D19;margin:14px 0}
-    #hourlyActivitySection .hourly-achievement-tile{min-width:0}
-    #hourlyActivitySection .hourly-earned-date{display:block;margin-top:8px;line-height:1.5}
-    #hourlyActivitySection .hourly-heading{align-items:flex-start;flex-wrap:wrap}
-    @media(max-width:650px){#hourlyActivitySection .hourly-summary-grid{grid-template-columns:1fr}}
-  `;
-  document.head.appendChild(style);
-  addPlayerGuidelineSettingsCard();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => { addPlayerGuidelineSettingsCard(); }, { once: true });
-  }
-})();
-</script>
-
-<script id="buildyourself-theme-and-wallpaper-fix-v1">
-(function(){
- "use strict";
- if(window.__BUILDYOURSELF_THEME_WALLPAPER_FIX_V1__)return;
- window.__BUILDYOURSELF_THEME_WALLPAPER_FIX_V1__=true;
- const root=document.documentElement;
- function getThemeList(){try{return themeUnlocks||[];}catch(e){return [];}}
- const themeColors={
-  "Midnight Purple":"#A56BCB","Electric Blue":"#83BFFF","Neon Pink":"#FF91A8",
-  "Cyber Galaxy":"#76C9C2","Celestial":"#C9A2F0","Shadow Realm":"#9B8BE8",
-  "Royal Void":"#B7A0F4","Legendary Eclipse":"#D4A6FF","Mythic Dream":"#E0B9FF",
-  "Immortal Night":"#A9C7FF","Thunderstorm":"#79C9FF","Divine Radiance":"#FFE19A",
-  "Transcendent Cosmos":"#F0C5FF","Galactic Sovereign":"#78E7FF"
- };
- function mix(hex,amount){
-  const h=String(hex||"#A56BCB").replace("#","");
-  if(!/^[0-9a-f]{6}$/i.test(h))return hex;
-  const n=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
-  return "#"+n.map(v=>Math.round(v+(255-v)*amount).toString(16).padStart(2,"0")).join("");
- }
- function applyColorTheme(name){
-  const color=themeColors[name]||getThemeList().find(t=>t.name===name)?.color;
-  if(!color)return false;
-  root.style.setProperty("--purple",color);
-  root.style.setProperty("--lavender",mix(color,.28));
-  root.style.setProperty("--blue",mix(color,.16));
-  root.style.setProperty("--pink",mix(color,.10));
-  root.style.setProperty("--border",color+"66");
-  root.style.setProperty("--glow","0 0 22px "+color+"30");
-  document.body.dataset.activeBuildyourselfTheme=name;
-  return true;
- }
- function persist(){
-  try{if(typeof saveLocal==="function")saveLocal();}catch(e){console.warn("Theme local save:",e);}
-  try{if(typeof saveCloud==="function")Promise.resolve(saveCloud()).catch(e=>console.warn("Theme cloud save:",e));}catch(e){console.warn("Theme cloud save:",e);}
- }
- function equipColorTheme(name){
-  if(!name||!data||!(data.unlockedThemes||[]).includes(name))return false;
-  if(!applyColorTheme(name))return false;
-  data.selectedTheme=name;
-  document.querySelectorAll("#rewardThemes .reward-theme-tile").forEach((tile,i)=>{
-   const item=getThemeList()[i],status=tile.querySelector(".reward-status");
-   tile.classList.toggle("selected",item?.name===name);
-   if(item?.name===name){tile.setAttribute("aria-label",name+" — equipped");if(status)status.textContent="✓ EQUIPPED";}
-   else if(item&&(data.unlockedThemes||[]).includes(item.name)&&status)status.textContent="✦ UNLOCKED · CLICK TO EQUIP";
-  });
-  persist();
-  const modal=document.getElementById("themePreviewModal");modal?.classList.remove("open");
-  return true;
- }
- function applyWallpaper(name){
-  const art=window.BUILDYOURSELF_WALLPAPER_ART||{};
-  const item=art[name];
-  if(!name||!item||!(data.unlockedAchievementThemes||[]).includes(name)){
-   // Restore the bundled castle artwork rather than leaving an empty overlay.
-   root.style.setProperty("--by-wallpaper-image",'url("BUILD_YOURSELF_COSMIC_BG.webp")');
-   root.style.setProperty("--by-wallpaper-position","center 34%");
-   document.body.classList.remove("achievement-wallpaper-active","galactic-theme-active");
-   document.body.style.removeProperty("background-image");
-   document.body.style.removeProperty("background-size");
-   document.body.style.removeProperty("background-position");
-   delete document.body.dataset.activeBuildyourselfWallpaper;
-   return false;
-  }
-  // Clear legacy inline backgrounds first; otherwise an older castle/wallpaper
-  // declaration on <body> can compete with this single authoritative layer.
-  document.body.style.removeProperty("background-image");
-  document.body.style.removeProperty("background-size");
-  document.body.style.removeProperty("background-position");
-  const safeUrl=String(item.url||"").replace(/\\/g,"\\\\").replace(/"/g,"%22");
-  root.style.setProperty("--by-wallpaper-image",'url("'+safeUrl+'")');
-  root.style.setProperty("--by-wallpaper-position",item.pos||"center");
-  document.body.classList.add("achievement-wallpaper-active");
-  document.body.classList.toggle("galactic-theme-active",name==="Galactic Sovereign");
-  document.body.dataset.activeBuildyourselfWallpaper=name;
-  return true;
- }
- const style=document.createElement("style");
- style.id="buildyourself-theme-wallpaper-fix-css";
- style.textContent=`
-  body:before{
-   background-image:linear-gradient(110deg,rgba(4,5,14,.22),rgba(4,5,14,.45)),var(--by-wallpaper-image,none)!important;
-   background-size:cover!important;background-position:var(--by-wallpaper-position,center)!important;
-   background-repeat:no-repeat!important;background-attachment:fixed!important;
-  }
-  #rewardsPage .reward-theme-tile{cursor:pointer}
-  #rewardsPage .reward-theme-tile.selected{outline:2px solid var(--lavender)!important;outline-offset:3px;box-shadow:0 0 22px color-mix(in srgb,var(--purple) 35%,transparent)!important}
-  #themes button[aria-pressed="true"]{outline:2px solid var(--lavender);outline-offset:2px}
- `;
- document.head.appendChild(style);
- function applyAll(){
-  try{if(data?.selectedTheme)applyColorTheme(data.selectedTheme);}catch(e){console.warn("Theme restore:",e);}
-  try{applyWallpaper(data?.selectedAchievementTheme||"");}catch(e){console.warn("Wallpaper restore:",e);}
- }
- // Intercept the Rewards-page theme cards before the old preview-only click handler.
- function rewardThemeClick(e){
-  const tile=e.target?.closest?.("#rewardThemes .reward-theme-tile");if(!tile)return;
-  const list=getThemeList();const index=[...tile.parentElement.children].indexOf(tile);const theme=list[index];
-  if(!theme)return;
-  if(!(data.unlockedThemes||[]).includes(theme.name))return; // locked items retain preview behavior
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  equipColorTheme(theme.name);
- }
- document.addEventListener("click",rewardThemeClick,true);
- document.addEventListener("keydown",function(e){
-  if(e.key!=="Enter"&&e.key!==" ")return;
-  const tile=e.target?.closest?.("#rewardThemes .reward-theme-tile");if(!tile)return;
-  const index=[...tile.parentElement.children].indexOf(tile),theme=getThemeList()[index];
-  if(theme&&(data.unlockedThemes||[]).includes(theme.name)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();equipColorTheme(theme.name);}
- },true);
- // Also fix the smaller theme selector under settings/profile tools.
- document.addEventListener("click",function(e){
-  const btn=e.target?.closest?.("#themes button");if(!btn)return;
-  const index=[...btn.parentElement.children].indexOf(btn),theme=getThemeList()[index];
-  if(!theme||!(data.unlockedThemes||[]).includes(theme.name))return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();equipColorTheme(theme.name);
- },true);
- // Equip a selected achievement wallpaper from its collection. The original
- // click handlers are stopped so they cannot immediately repaint the old art.
- document.addEventListener("click",function(e){
-  const card=e.target?.closest?.("#rewardThemes .achievement-wallpaper-card");if(!card)return;
-  if(card.classList?.contains("default-wallpaper-card")){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   data.selectedAchievementTheme="";
-   applyWallpaper("");
-   persist();if(typeof renderRewardsPage==="function")renderRewardsPage();return;
-  }
-  const title=card.querySelector("strong")?.textContent||"";
-  const name=title.replace(/^\s*[^\s]+\s*/,"").trim();
-  const art=window.BUILDYOURSELF_WALLPAPER_ART||{};
-  if(!art[name]||!(data.unlockedAchievementThemes||[]).includes(name))return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  data.selectedAchievementTheme=name;
-  applyWallpaper(name);
-  persist();
-  if(typeof renderRewardsPage==="function")renderRewardsPage();
- },true);
- // Re-apply after cloud hydration; saved account choices win over page defaults.
- if(typeof loadCloud==="function"){
-  const oldLoadCloud=loadCloud;
-  loadCloud=async function(){const result=await oldLoadCloud.apply(this,arguments);applyAll();return result;};
- }
- if(typeof initializeApp==="function"){
-  const oldInitialize=initializeApp;
-  initializeApp=function(){const result=oldInitialize.apply(this,arguments);if(result&&typeof result.then==="function")return result.then(value=>{applyAll();return value;});applyAll();return result;};
- }
- applyAll();
-})();
-</script>
-
-
-<script id="buildyourself-single-global-home-button">
-(function(){
-  function installGlobalHome(){
-    if(document.getElementById("globalHomeButton"))return;
-    const b=document.createElement("button");b.id="globalHomeButton";b.type="button";b.textContent="⌂ Home";b.setAttribute("aria-label","Go to Home");
-    b.addEventListener("click",function(){if(typeof goHome==="function")goHome();});
-    document.body.appendChild(b);
-    const style=document.createElement("style");style.textContent=`#globalHomeButton{position:fixed;top:14px;left:14px;z-index:10000;padding:10px 15px;border:1px solid rgba(201,162,240,.55);border-radius:12px;background:rgba(20,13,31,.94);color:#F4EAFE;font-weight:800;box-shadow:0 5px 22px rgba(0,0,0,.32);backdrop-filter:blur(12px)}#globalHomeButton:hover{transform:translateY(-1px);border-color:#C9A2F0}body:has(#homePage:not(.hidden)) #globalHomeButton{display:none}@media(max-width:600px){#globalHomeButton{top:8px;left:8px;padding:8px 11px;font-size:12px}}`;
-    document.head.appendChild(style);
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installGlobalHome,{once:true});else installGlobalHome();
-  const observer=new MutationObserver(installGlobalHome);observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
