@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#0B0712">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>BUILD YOURSELF — Player</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -5074,6 +5075,102 @@ window.BUILDYOURSELF_FINAL_FEATURES={routineTaskExp:25,dailyCompletionBonus:100,
     }finally{reportBusy=false;if(button){button.disabled=false;button.textContent="Submit Report";}}
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupCounter,{once:true});else setupCounter();
+})();
+</script>
+
+
+<!-- BUILD YOURSELF shared platform settings integration -->
+<style id="by-platform-maintenance-style">
+#by-platform-maintenance{position:fixed;inset:0;z-index:99999;display:none;place-items:center;padding:24px;background:rgba(7,5,12,.97);color:#F4EAFE;text-align:center}
+#by-platform-maintenance .by-maintenance-card{width:min(560px,100%);padding:30px;border:1px solid #A56BCB;border-radius:20px;background:linear-gradient(145deg,#21162B,#100B19);box-shadow:0 0 40px rgba(165,107,203,.2)}
+#by-platform-maintenance h1{color:#C9A2F0;margin:0 0 12px}
+#by-platform-maintenance p{color:#C8B9D4;line-height:1.7;margin:0}
+</style>
+<div id="by-platform-maintenance" role="alert" aria-live="assertive">
+  <div class="by-maintenance-card">
+    <h1>BUILD YOURSELF is temporarily unavailable</h1>
+    <p id="by-platform-maintenance-message">We’re performing maintenance. Please check back soon.</p>
+  </div>
+</div>
+<script id="by-shared-platform-config">
+(function(){
+  "use strict";
+  var SURFACE = "website";
+  var lastConfig = null;
+
+  function normalizeConfig(value){
+    if(Array.isArray(value)) value = value[0];
+    if(value && value.config && typeof value.config === "object") value = value.config;
+    return value && typeof value === "object" ? value : {};
+  }
+
+  function applyFeatureFlags(features){
+    if(!features || typeof features !== "object") return;
+    document.querySelectorAll("[data-feature-flag]").forEach(function(el){
+      var key = el.getAttribute("data-feature-flag");
+      if(!key || !Object.prototype.hasOwnProperty.call(features,key)) return;
+      var enabled = features[key] !== false;
+      el.hidden = !enabled;
+      el.setAttribute("aria-hidden", enabled ? "false" : "true");
+    });
+  }
+
+  function applyMaintenance(config){
+    var maintenance = config.maintenance || {};
+    var active = maintenance[SURFACE] === true;
+    var overlay = document.getElementById("by-platform-maintenance");
+    var message = document.getElementById("by-platform-maintenance-message");
+    if(!overlay) return;
+    if(message && typeof maintenance.message === "string" && maintenance.message.trim()){
+      message.textContent = maintenance.message.trim();
+    }
+    overlay.style.display = active ? "grid" : "none";
+    document.documentElement.style.overflow = active ? "hidden" : "";
+  }
+
+  async function loadPlatformConfig(){
+    if(!window.db || typeof window.db.rpc !== "function"){
+      // The main player script declares db with let, so access it through a guarded lexical lookup below.
+    }
+    var client = null;
+    try { if(typeof db !== "undefined") client = db; } catch(_){}
+    if(!client || typeof client.rpc !== "function") return null;
+    try{
+      var result = await client.rpc("get_buildyourself_platform_config");
+      if(result && result.error) throw result.error;
+      var config = normalizeConfig(result ? result.data : null);
+      lastConfig = config;
+      window.BY_PLATFORM_CONFIG = config;
+      applyMaintenance(config);
+      applyFeatureFlags(config.features);
+      return config;
+    }catch(error){
+      console.warn("[BUILD YOURSELF] Platform settings could not be loaded:", error);
+      return null;
+    }
+  }
+
+  window.BY_loadPlatformConfig = loadPlatformConfig;
+  function refresh(){ loadPlatformConfig(); }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", refresh, {once:true});
+  }else{
+    refresh();
+  }
+  window.addEventListener("online", refresh);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") refresh();
+  });
+})();
+</script>
+<script>
+(function(){
+  if(!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./service-worker.js").catch(function(error){
+      console.warn("[BUILD YOURSELF] Service worker registration failed:", error);
+    });
+  });
 })();
 </script>
 
